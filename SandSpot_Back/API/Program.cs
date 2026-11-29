@@ -1,7 +1,4 @@
-using Infrastructure.Data;
-using Microsoft.EntityFrameworkCore;
-using Infrastructure.Authentication;
-using Infrastructure.Repositories;
+using Infrastructure;
 using Application.Interfaces;
 using Application.Services;
 
@@ -12,27 +9,17 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        o => o.UseNetTopologySuite() // <--- Active PostGIS pour EF Core
-    ));
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Implémentations techniques (EF Core + PostGIS, repositories, JWT, BCrypt),
+// enregistrées dans Infrastructure et partagées avec le projet Importer
+builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("DefaultConnection"));
 
-// Injection de dépendance pour relier le métier de l'application
-// // avec l'utilisation des librairies de l'Infrastrucure
-builder.Services.AddScoped<IZoneRepository,ZoneRepository>();
+// Services métier de la couche Application
 builder.Services.AddScoped<MetierZone>();
-builder.Services.AddHttpClient<ZoneImportService>();
-
-builder.Services.AddScoped<IPasswordHasher, PasswordHasher>();
-builder.Services.AddScoped<IJwtProvider, JwtProvider>();
-
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 // Vérifie les tokens entrants
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -69,26 +56,8 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// --- VÉRIFICATION DE LA CONNEXION À LA BASE DE DONNÉES ---
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    var logger = services.GetRequiredService<ILogger<Program>>();
-    try
-    {
-        // Import des données des terrains de beach au lancement de l'application ( a enlever plus tard)
-        // Remplace IZoneImportService ou ZoneImportService selon le nom de ton service
-        var importService = services.GetRequiredService<ZoneImportService>();
-        
-        logger.LogInformation("⏳ Lancement de l'import des terrains de beach-volley...");
-        int count = await importService.ImportZonesFromOpenDataAsync();
-        logger.LogInformation("✅ Import terminé : {Count} terrains ajoutés en BDD !", count);
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "❌ Erreur lors de l'importation OpenData.");
-    }
-}
+// L'import des terrains Open Data ne se fait plus au démarrage :
+// il est lancé à part avec le projet Importer (dotnet run --project Importer).
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

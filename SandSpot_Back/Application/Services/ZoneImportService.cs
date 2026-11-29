@@ -39,8 +39,12 @@ public class ZoneImportService
             }
             catch (Exception ex)
             {
+                // On fait remonter l'erreur au lieu de s'arrêter en silence : lancé par une tâche
+                // planifiée, l'import doit pouvoir signaler son échec (code de sortie ≠ 0).
+                // Les lots déjà enregistrés sont conservés, et une relance ne crée pas de doublon
+                // grâce au dédoublonnage sur la position.
                 _logger.LogError(ex, "Erreur HTTP lors de la récupération du lot à l'offset {Offset}", offset);
-                break;
+                throw;
             }
 
             if (response?.Results == null || !response.Results.Any())
