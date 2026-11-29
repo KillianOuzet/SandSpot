@@ -1,0 +1,94 @@
+<section class="weather" aria-live="polite">
+  <h4>
+    Météo
+    @if (offsetLabel(); as offset) {
+      <!-- Heures du terrain, celles des joueurs sur place : on le signale quand ce n'est pas le fuseau de l'utilisateur -->
+      <span class="local-time">· heures locales ({{ offset }})</span>
+    }
+  </h4>
+
+  @if (view(); as v) {
+    <!-- Choix du jour : tout est déjà chargé, changer de jour ne refait pas de requête -->
+    <div class="days" role="group" aria-label="Choisir le jour">
+      @for (chip of chips(); track chip.index) {
+        <button
+          type="button"
+          class="day"
+          [class.selected]="chip.index === selectedIndex()"
+          [attr.aria-pressed]="chip.index === selectedIndex()"
+          [attr.aria-label]="chip.fullLabel"
+          (click)="selectedIndex.set(chip.index)"
+        >
+          {{ chip.label }}
+        </button>
+      }
+    </div>
+
+    <div class="weather-now">
+      <span class="icon" role="img" [attr.aria-label]="v.look.label">{{ v.look.icon }}</span>
+      @if (v.temperature !== null) {
+        <span class="t">{{ v.temperature }}°C</span>
+      }
+      <div class="now-text">
+        <span class="label">{{ v.look.label }}</span>
+        <span class="minmax">Min {{ v.min ?? '–' }}° · Max {{ v.max ?? '–' }}°</span>
+      </div>
+    </div>
+
+    <div class="weather-details">
+      <span>💨 {{ v.wind }}</span>
+      @if (v.rain !== null) {
+        <span>💧 Pluie {{ v.isToday ? '' : "jusqu'à " }}{{ v.rain }} %</span>
+      }
+    </div>
+
+    @if (v.slots.length > 0) {
+      <ul
+        class="forecast"
+        [attr.aria-label]="
+          v.isToday ? 'Prévisions des prochaines heures' : 'Prévisions de la journée'
+        "
+      >
+        @for (slot of v.slots; track slot.hour) {
+          <li>
+            <span class="hour">{{ slot.hour }}</span>
+            <span
+              class="fe"
+              role="img"
+              [attr.aria-label]="slot.look.label"
+              [title]="slot.look.label"
+            >
+              {{ slot.look.icon }}
+            </span>
+            <span class="temp">{{ slot.temperature ?? '–' }}°</span>
+            @if (slot.rain !== null && slot.rain > 0) {
+              <span class="rain">💧{{ slot.rain }}%</span>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (v.sunset) {
+      <p class="sunset">
+        <app-sunset-icon class="sunset-icon" />
+        {{ v.afterSunset ? 'Soleil couché depuis' : 'Coucher du soleil à' }} {{ v.sunset }}
+      </p>
+    }
+
+    @for (warning of v.warnings; track warning) {
+      <p class="warning">⚠️ {{ warning }}</p>
+    }
+
+    <!-- Attribution exigée par la licence CC BY 4.0 d'Open-Meteo -->
+    <a class="source" href="https://open-meteo.com/" target="_blank" rel="noopener">{{
+      source()
+    }}</a>
+  } @else if (weather.error()) {
+    <p class="status">Météo indisponible pour le moment.</p>
+  } @else if (weather.isLoading()) {
+    <p class="status">Chargement de la météo…</p>
+  } @else {
+    <p class="status">Pas de prévision disponible pour ce terrain.</p>
+  }
+</section>

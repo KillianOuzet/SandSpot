@@ -20,7 +20,7 @@ public class OpenMeteoWeatherProvider : IWeatherProvider
 
     private const string HourlyVariables =
         "temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,uv_index";
-    private const string DailyVariables = "sunrise,sunset,temperature_2m_min,temperature_2m_max";
+    private const string DailyVariables = "weather_code,sunrise,sunset,temperature_2m_min,temperature_2m_max";
 
     private readonly HttpClient _httpClient;
 
@@ -29,17 +29,18 @@ public class OpenMeteoWeatherProvider : IWeatherProvider
         _httpClient = httpClient;
     }
 
-    public async Task<WeatherForecastDto> GetTodayForecastAsync(double latitude, double longitude,
+    public async Task<WeatherForecastDto> GetForecastAsync(double latitude, double longitude, int days,
         CancellationToken cancellationToken = default)
     {
         // Culture invariante obligatoire : en culture française, 43.3 s'écrirait "43,3" dans l'URL
         var lat = latitude.ToString("F4", CultureInfo.InvariantCulture);
         var lng = longitude.ToString("F4", CultureInfo.InvariantCulture);
 
-        // forecast_days=1 : uniquement la journée en cours, pour ne transférer que ce qui est affiché
+        // timezone=auto : heures et journées dans le fuseau du terrain (Guadeloupe, Réunion…), pas de Paris.
+        // Tous les jours arrivent en un seul appel : changer de jour côté front ne refait aucune requête.
         var url = $"v1/forecast?latitude={lat}&longitude={lng}" +
                   $"&hourly={HourlyVariables}&daily={DailyVariables}" +
-                  "&timezone=Europe%2FParis&forecast_days=1";
+                  $"&timezone=auto&forecast_days={days}";
 
         var response = await _httpClient.GetFromJsonAsync<OpenMeteoResponse>(url, cancellationToken)
                        ?? throw new InvalidOperationException("Réponse vide d'Open-Meteo.");
@@ -51,7 +52,8 @@ public class OpenMeteoWeatherProvider : IWeatherProvider
     {
         var hourly = response.Hourly
                      ?? throw new InvalidOperationException("Réponse Open-Meteo sans données horaires.");
-        var daily = response.Daily;
+        var daily = response.Daily
+                    ?? throw new InvalidOperationException("Réponse Open-Meteo sans données journalières.");
 
         // Open-Meteo renvoie une colonne (un tableau) par variable : on les recompose heure par heure
         var hours = hourly.Time.Select((time, i) => new HourlyWeatherDto
@@ -66,18 +68,29 @@ public class OpenMeteoWeatherProvider : IWeatherProvider
             UvIndex = At(hourly.UvIndex, i)
         }).ToList();
 
-        var firstDay = daily?.Time.FirstOrDefault();
+        // Puis on range les heures sous leur jour
+        var hoursByDay = hours.ToLookup(h => DateOnly.FromDateTime(h.Time));
+
+        var days = daily.Time.Select((day, i) =>
+        {
+            var date = DateOnly.ParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return new DailyWeatherDto
+            {
+                Date = date,
+                Sunrise = i < daily.Sunrise.Count ? ParseLocal(daily.Sunrise[i]) : null,
+                Sunset = i < daily.Sunset.Count ? ParseLocal(daily.Sunset[i]) : null,
+                TemperatureMin = At(daily.TemperatureMin, i),
+                TemperatureMax = At(daily.TemperatureMax, i),
+                WeatherCode = At(daily.WeatherCode, i),
+                Hours = hoursByDay[date].ToList()
+            };
+        }).ToList();
 
         return new WeatherForecastDto
         {
-            Date = firstDay != null
-                ? DateOnly.ParseExact(firstDay, "yyyy-MM-dd", CultureInfo.InvariantCulture)
-                : DateOnly.FromDateTime(hours.FirstOrDefault()?.Time ?? DateTime.Today),
-            Sunrise = daily?.Sunrise.FirstOrDefault() is { } sunrise ? ParseLocal(sunrise) : null,
-            Sunset = daily?.Sunset.FirstOrDefault() is { } sunset ? ParseLocal(sunset) : null,
-            TemperatureMin = At(daily?.TemperatureMin, 0),
-            TemperatureMax = At(daily?.TemperatureMax, 0),
-            Hours = hours,
+            TimeZone = response.TimeZone ?? "UTC",
+            UtcOffsetSeconds = response.UtcOffsetSeconds,
+            Days = days,
             FetchedAt = DateTimeOffset.UtcNow,
             Source = Attribution
         };
@@ -95,6 +108,8 @@ public class OpenMeteoWeatherProvider : IWeatherProvider
 
     private class OpenMeteoResponse
     {
+        [JsonPropertyName("timezone")] public string? TimeZone { get; set; }
+        [JsonPropertyName("utc_offset_seconds")] public int UtcOffsetSeconds { get; set; }
         [JsonPropertyName("hourly")] public HourlyBlock? Hourly { get; set; }
         [JsonPropertyName("daily")] public DailyBlock? Daily { get; set; }
     }
@@ -114,6 +129,7 @@ public class OpenMeteoWeatherProvider : IWeatherProvider
     private class DailyBlock
     {
         [JsonPropertyName("time")] public List<string> Time { get; set; } = new();
+        [JsonPropertyName("weather_code")] public List<int?>? WeatherCode { get; set; }
         [JsonPropertyName("sunrise")] public List<string> Sunrise { get; set; } = new();
         [JsonPropertyName("sunset")] public List<string> Sunset { get; set; } = new();
         [JsonPropertyName("temperature_2m_min")] public List<double?>? TemperatureMin { get; set; }

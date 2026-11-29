@@ -9,9 +9,10 @@ namespace Application.Interfaces;
 public interface IWeatherProvider
 {
     /// <summary>
-    /// Prévisions heure par heure de la journée en cours (heure de Paris) au point donné.
+    /// Prévisions heure par heure sur <paramref name="days"/> jours (aujourd'hui compris) au point donné,
+    /// en heure locale de ce point.
     /// Lève une exception si le fournisseur est injoignable ou renvoie une réponse invalide.
     /// </summary>
-    Task<WeatherForecastDto> GetTodayForecastAsync(double latitude, double longitude,
+    Task<WeatherForecastDto> GetForecastAsync(double latitude, double longitude, int days,
         CancellationToken cancellationToken = default);
 }

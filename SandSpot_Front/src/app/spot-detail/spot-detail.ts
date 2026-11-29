@@ -1,8 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { Zone } from '../core/zone';
+import { ZoneWeather } from '../zone-weather/zone-weather';
 
 @Component({
-  imports: [],
+  imports: [ZoneWeather],
   selector: 'app-spot-detail',
   styleUrl: './spot-detail.css',
   templateUrl: './spot-detail.html',

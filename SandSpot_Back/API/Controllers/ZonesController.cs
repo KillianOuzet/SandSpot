@@ -47,7 +47,7 @@ public class ZonesController : ControllerBase
     }
 
     /// <summary>
-    /// Aperçu météo de la journée (heure par heure) sur un terrain, via Open-Meteo.
+    /// Prévisions météo heure par heure sur 5 jours (aujourd'hui compris) pour un terrain, via Open-Meteo.
     /// Ex: GET /api/zones/42/weather
     /// Route publique : la météo fait partie de ce qu'un visiteur peut consulter.
     /// </summary>
@@ -58,7 +58,7 @@ public class ZonesController : ControllerBase
     {
         try
         {
-            var forecast = await _metierWeather.GetTodayForecastAsync(id, cancellationToken);
+            var forecast = await _metierWeather.GetForecastAsync(id, cancellationToken);
             if (forecast == null)
             {
                 return NotFound($"Aucun terrain avec l'identifiant {id}.");

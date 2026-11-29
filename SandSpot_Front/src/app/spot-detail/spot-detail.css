@@ -56,35 +56,6 @@
   color: var(--accent);
 }
 
-.weather-now {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-}
-
-.weather-now .t {
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.forecast {
-  display: flex;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.forecast div {
-  text-align: center;
-  font-size: 10.5px;
-  color: var(--ink-soft);
-}
-
-.forecast .fe {
-  font-size: 14px;
-}
-
 .alert-card {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);

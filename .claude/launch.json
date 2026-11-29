@@ -19,7 +19,7 @@
         "--project",
         "SandSpot_Back/API",
         "--launch-profile",
-        "http"
+        "https"
       ],
       "port": 5103
     }
