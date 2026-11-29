@@ -41,6 +41,16 @@ interface DayChip {
   index: number;
   label: string; // "Auj." ou "Lun. 30"
   fullLabel: string; // pour les lecteurs d'écran
+  isMatchDay: boolean; // jour de la partie (détail d'une alerte)
+}
+
+/** Météo à l'heure d'une partie (détail d'une alerte). */
+interface MatchWeather {
+  hour: string; // "18h"
+  look: WeatherLook;
+  temperature: number | null;
+  gusts: number | null;
+  rain: number | null;
 }
 
 interface WeatherView {
@@ -71,16 +81,31 @@ interface WeatherView {
 export class ZoneWeather {
   zoneId = input.required<number>();
 
+  /**
+   * Moment d'une partie (détail d'une alerte) : la météo s'ouvre sur ce jour et met en avant
+   * cette heure. Sans valeur (détail d'un terrain), on ouvre sur aujourd'hui.
+   */
+  focusAt = input<Date | null>(null);
+
   // Requête relancée automatiquement quand on clique sur un autre terrain ; la précédente est annulée.
   // L'API renvoie Cache-Control: max-age=900 : revenir sur un terrain déjà vu ne refait pas d'appel réseau.
   protected readonly weather = httpResource<ZoneWeatherData>(() => zoneWeatherUrl(this.zoneId()));
 
-  // Jour affiché : revient sur aujourd'hui à chaque changement de terrain
-  protected readonly selectedIndex = linkedSignal({ source: this.zoneId, computation: () => 0 });
-
   private readonly offset = computed(() =>
     this.weather.hasValue() ? zoneOffsetSeconds(this.weather.value()) : 0,
   );
+
+  // Date et heure de la partie dans le fuseau du terrain (l'alerte est un instant absolu)
+  private readonly focus = computed(() => {
+    const at = this.focusAt();
+    if (!at) return null;
+    const local = new Date(at.getTime() + this.offset() * 1000).toISOString();
+    const hour = Number(local.substring(11, 13));
+    const minutes = local.substring(14, 16);
+    // Libellé à l'heure exacte de l'alerte ("14h30"), la météo étant celle de l'heure pleine (14h)
+    const label = `${hour}h${minutes === '00' ? '' : minutes}`;
+    return { date: local.substring(0, 10), hour, label };
+  });
 
   // Jours à afficher, à partir d'aujourd'hui sur le terrain. Une réponse d'un ancien format (sans
   // `days`, encore dans le cache du navigateur après une mise à jour) donne une liste vide.
@@ -90,11 +115,40 @@ export class ZoneWeather {
     return this.weather.value().days.filter((d) => d.date >= today && d.hours.length > 0);
   });
 
+  // Jour affiché : celui de la partie s'il est dans les prévisions, sinon aujourd'hui.
+  // Revient à ce choix par défaut quand le terrain ou les données changent.
+  protected readonly selectedIndex = linkedSignal({
+    source: () => ({ zone: this.zoneId(), days: this.days(), focusDate: this.focus()?.date }),
+    computation: ({ days, focusDate }) => {
+      const index = focusDate ? days.findIndex((d) => d.date === focusDate) : -1;
+      return index >= 0 ? index : 0;
+    },
+  });
+
+  /** Météo à l'heure de la partie, quand le jour affiché est celui de la partie. */
+  protected readonly match = computed<MatchWeather | null>(() => {
+    const focus = this.focus();
+    const day = this.days()[this.selectedIndex()];
+    if (!focus || !day || day.date !== focus.date) return null;
+    const hour = day.hours.find((h) => Number(clockOf(h.time).substring(0, 2)) === focus.hour);
+    if (!hour) return null;
+    const slot = slotMaker(day)(hour);
+    return { ...slot, hour: focus.label, gusts: round(hour.windGusts) };
+  });
+
+  /** Partie trop lointaine pour avoir des prévisions : on l'explique plutôt que de ne rien dire. */
+  protected readonly tooFar = computed(() => {
+    const focus = this.focus();
+    const days = this.days();
+    return !!focus && days.length > 0 && focus.date > days[days.length - 1].date;
+  });
+
   protected readonly chips = computed<DayChip[]>(() => {
     const today = zoneDateNow(this.offset());
     return this.days().map((d, index) => ({
       index,
       label: d.date === today ? 'Auj.' : shortDayLabel(d.date),
+      isMatchDay: d.date === this.focus()?.date,
       fullLabel: d.date === today ? "Aujourd'hui" : shortDayLabel(d.date),
     }));
   });

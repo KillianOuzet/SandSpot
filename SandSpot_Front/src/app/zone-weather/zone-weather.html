@@ -15,6 +15,7 @@
           type="button"
           class="day"
           [class.selected]="chip.index === selectedIndex()"
+          [class.match-day]="chip.isMatchDay"
           [attr.aria-pressed]="chip.index === selectedIndex()"
           [attr.aria-label]="chip.fullLabel"
           (click)="selectedIndex.set(chip.index)"
@@ -23,6 +24,22 @@
         </button>
       }
     </div>
+
+    @if (match(); as m) {
+      <!-- Détail d'une alerte : la météo au moment de la partie, l'information qui décide -->
+      <p class="match">
+        <span class="match-label">🏐 Pendant la partie, {{ m.hour }}</span>
+        <span>
+          <span role="img" [attr.aria-label]="m.look.label">{{ m.look.icon }}</span>
+          {{ m.temperature ?? '–' }}° · rafales {{ m.gusts ?? '–' }} km/h
+          @if (m.rain !== null) {
+            · pluie {{ m.rain }} %
+          }
+        </span>
+      </p>
+    } @else if (tooFar()) {
+      <p class="status">La météo du jour de la partie sera disponible environ 5 jours avant.</p>
+    }
 
     <div class="weather-now">
       <span class="icon" role="img" [attr.aria-label]="v.look.label">{{ v.look.icon }}</span>
