@@ -26,6 +26,11 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  height: 100%;
+}
+
 body {
   margin: 0;
   font-family: 'Inter', sans-serif;
@@ -37,6 +42,23 @@ body {
 h3 {
   font-family: 'Baloo 2', sans-serif;
   font-weight: 700;
+}
+
+/*
+ * Marqueurs Leaflet : ils sont créés par Leaflet hors des templates Angular,
+ * donc un style de composant ne les atteint pas. Leur style doit être global.
+ */
+.custom-pin {
+  background: transparent;
+  border: none;
+}
+
+/*
+ * Fond de carte adouci : on désature les tuiles OpenStreetMap (et seulement elles,
+ * pas les marqueurs) pour que la carte reste un décor et que les pins ressortent.
+ */
+.leaflet-tile-pane {
+  filter: saturate(0.45) brightness(1.04) contrast(0.92);
 }
 
 /* Styles globaux */
@@ -54,15 +76,16 @@ input[type="range"] {
   flex-wrap: wrap;
   gap: 6px;
 }
-.chip{
+.chip {
   max-width: 280px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: var(--bg);
+  gap: 6px;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 8px 14px;
+  padding: 5px 11px;
+  font-family: inherit;
   font-size: 12px;
   color: var(--ink-soft);
   cursor: pointer;

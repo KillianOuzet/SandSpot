@@ -1,24 +1,143 @@
-.aside-container {
-  padding: 16px;
-  background: var(--card);
-  border-left: 1px solid var(--line);
+/*
+ * L'hôte est positionné par la page (home.css) au-dessus de la carte.
+ * Il laisse passer les clics vers la carte : seuls le panneau et la pastille les captent.
+ */
+:host {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  overflow: auto;
-  height: 100%;
+  align-items: flex-start;
+  pointer-events: none;
 }
+
+.panel,
+.panel-pill {
+  pointer-events: auto;
+}
+
+/* --- Panneau flottant --- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 100%; /* grandit avec son contenu, sans dépasser la carte */
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow:
+    0 1px 3px rgba(74, 66, 55, 0.08),
+    0 10px 30px rgba(74, 66, 55, 0.14);
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 h3 {
-  font-size: 14px;
+  font-size: 16px;
   margin: 0;
   color: var(--primary-ink);
 }
-.aside-subtitle {
-  font-size: 11px;
+
+.summary {
+  font-size: 12px;
   color: var(--ink-soft);
-  margin-top: -6px;
 }
 
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px 16px;
+  overflow-y: auto; /* seul le contenu défile, l'en-tête reste visible */
+}
+
+/* --- Boutons --- */
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.filters-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  background: var(--card);
+  border: 1.5px solid var(--primary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.filters-btn.on {
+  background: var(--water);
+}
+
+.filters-btn .count {
+  min-width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fff;
+  font-size: 10.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  cursor: pointer;
+}
+
+.panel-pill {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  background: var(--card);
+  border: none;
+  border-radius: 999px;
+  padding: 10px 16px;
+  box-shadow: 0 6px 18px rgba(74, 66, 55, 0.16);
+  cursor: pointer;
+}
+
+/* --- Cartes d'alerte --- */
 .alert-card {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -26,9 +145,15 @@ h3 {
   background: var(--wash);
 }
 
-.alert-card.new {
-  border: 1.5px dashed var(--coral);
-  background: var(--card);
+.alert-card.full {
+  opacity: 0.6;
+}
+
+.alert-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .alert-title {
@@ -38,6 +163,13 @@ h3 {
   color: var(--ink);
 }
 
+.alert-dist {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  white-space: nowrap;
+}
+
 .alert-meta {
   font-size: 12px;
   color: var(--ink-soft);
@@ -45,13 +177,41 @@ h3 {
   justify-content: space-between;
 }
 
-.badge {
-  display: inline-block;
+.alert-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
   margin-top: 6px;
+}
+
+.tag {
   font-size: 10.5px;
   font-weight: 600;
   color: var(--primary-ink);
   background: var(--water);
   padding: 2px 8px;
   border-radius: 999px;
+}
+
+.tag.off {
+  color: var(--ink-soft);
+  background: var(--card);
+}
+
+.tag.level {
+  color: #a9691b;
+  background: #fde9ce;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.empty p {
+  margin: 0;
 }

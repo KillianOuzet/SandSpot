@@ -1,46 +1,105 @@
-<div class="filters-container">
-  <h3>Filtres</h3>
-
-  <!-- Slider de distance -->
-  <div class="filter-group">
-    <span class="f-label">Distance : {{ distance }} km</span>
-    <input
-      type="range"
-      min="1"
-      max="50"
-      [ngModel]="distance"
-      (ngModelChange)="onDistanceSliderChange($event)">
-  </div>
-
-  <!-- Période choisie -->
-  <div class="filter-group">
-    <span class="f-label">Quand ?</span>
+<div class="filters">
+  <!-- Rayon de proximité et point de référence -->
+  <section class="filter-group">
+    <div class="f-row">
+      <span class="f-label">Rayon autour de</span>
+      <div class="ref-switch">
+        <button
+          type="button"
+          [class.on]="state.reference().source === 'position'"
+          [disabled]="state.locating()"
+          (click)="state.locateMe()"
+        >
+          {{ state.locating() ? 'Localisation…' : '◎ Ma position' }}
+        </button>
+        <button
+          type="button"
+          [class.on]="state.reference().source === 'carte'"
+          (click)="state.useMapCenter()"
+        >
+          Centre de la carte
+        </button>
+      </div>
+    </div>
+    @if (state.locateError()) {
+      <div class="f-hint">{{ state.locateError() }}</div>
+    }
     <div class="chips">
-      @for (period of periods; track period) {
+      @for (r of radiusOptions; track r) {
         <button
           type="button"
           class="chip"
-          [class.on]="selectedPeriod === period"
-          (click)="setPeriod(period)">
-          {{ period }}
+          [class.on]="state.radiusKm() === r"
+          (click)="state.radiusKm.set(r)"
+        >
+          {{ r }} km
         </button>
       }
     </div>
-  </div>
+  </section>
 
-  <!-- Equipement disponible -->
-  <div class="filter-group">
-    <span class="f-label">Matériel disponible</span>
+  <!-- Jours (sélection multiple) et moment de la journée -->
+  <section class="filter-group">
+    <span class="f-label">Quand</span>
+    <div class="day-strip">
+      @for (d of days; track d.iso) {
+        <button
+          type="button"
+          class="day"
+          [class.on]="state.days().includes(d.iso)"
+          [attr.aria-pressed]="state.days().includes(d.iso)"
+          (click)="state.toggleDay(d.iso)"
+        >
+          <span class="day-label">{{ d.label }}</span>
+          <span class="day-num">{{ d.num }}</span>
+        </button>
+      }
+    </div>
     <div class="chips">
-      @for (equipment of availableEquipment; track equipment){
+      @for (s of slots; track s) {
         <button
           type="button"
           class="chip"
-          [class.on]="selectedEquipment.has(equipment)"
-          (click)="toggleEquipment(equipment)">
-          {{ equipment }}
+          [class.on]="state.slots().includes(s)"
+          (click)="state.toggleSlot(s)"
+        >
+          {{ s }}
         </button>
       }
     </div>
-  </div>
+  </section>
+
+  <!-- Matériel, places et niveau -->
+  <section class="filter-group">
+    <span class="f-label">L'alerte doit avoir</span>
+    <div class="chips">
+      <button type="button" class="chip" [class.on]="state.ball()" (click)="state.ball.set(!state.ball())">
+        🏐 Ballon fourni
+      </button>
+      <button type="button" class="chip" [class.on]="state.net()" (click)="state.net.set(!state.net())">
+        <app-net-icon></app-net-icon> Filet fourni
+      </button>
+      <button
+        type="button"
+        class="chip"
+        [class.on]="state.freeSpotsOnly()"
+        (click)="state.freeSpotsOnly.set(!state.freeSpotsOnly())"
+      >
+        Places libres
+      </button>
+    </div>
+    <label class="level">
+      <span class="f-label">Niveau</span>
+      <select
+        class="level-select"
+        [value]="state.levelId() ?? ''"
+        (change)="onLevelChange($any($event.target).value)"
+      >
+        <option value="">Tous</option>
+        @for (l of levels; track l.id) {
+          <option [value]="l.id">{{ l.name }}</option>
+        }
+      </select>
+    </label>
+  </section>
 </div>

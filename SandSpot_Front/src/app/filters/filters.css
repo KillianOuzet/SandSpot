@@ -1,20 +1,130 @@
-.filters-container {
-  padding: 20px 18px;
-  border-right: 1px solid var(--line);
+:host {
+  display: block;
+}
+
+.filters {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  background: var(--card);
-  height: 100%;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
 }
-h3 {
-  font-size: 14px;
-  margin: 0;
-  color: var(--primary-ink);
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
-.f-label{
-  display: block;
-  font-size: 12px;
+
+.f-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.f-label {
+  font-size: 11.5px;
+  font-weight: 600;
   color: var(--ink-soft);
-  margin-bottom: 4px;
+}
+
+.f-hint {
+  font-size: 11px;
+  color: var(--coral);
+}
+
+/* --- Choix du point de référence --- */
+.ref-switch {
+  display: inline-flex;
+  background: var(--wash);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.ref-switch button {
+  border: none;
+  background: none;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.ref-switch button.on {
+  background: var(--card);
+  color: var(--primary-ink);
+  box-shadow: 0 1px 4px rgba(74, 66, 55, 0.12);
+}
+
+/* --- Bande des 7 jours --- */
+.day-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  font-family: inherit;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.day-label {
+  font-size: 10.5px;
+}
+
+.day-num {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.day.on {
+  background: var(--primary-ink);
+  border-color: var(--primary-ink);
+  color: var(--water);
+}
+
+.day.on .day-num {
+  color: #fff;
+}
+
+/* --- Niveau --- */
+.level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+/* Flèche dessinée nous-mêmes : celle du navigateur colle au bord arrondi */
+.level-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23A79C87' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 12px center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 30px 5px 12px;
+  cursor: pointer;
 }

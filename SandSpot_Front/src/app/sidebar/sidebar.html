@@ -1,16 +1,92 @@
-<aside class="aside-container">
-  <h3>Alertes à proximité</h3>
-  <div class="aside-subtitle">4 spots · 2 alertes actives dans la zone</div>
+@if (state.panelOpen()) {
+  <aside class="panel">
+    @if (state.selectedZone(); as zone) {
+      <!-- Mode détail : zone cliquée sur la carte -->
+      <div class="panel-body">
+        <app-spot-detail [zone]="zone" (back)="state.clearSelection()"></app-spot-detail>
+      </div>
+    } @else {
+      <!-- Mode liste : alertes à proximité -->
+      <header class="panel-head">
+        <div class="head-row">
+          <h3>Alertes à proximité</h3>
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="Réduire le panneau"
+            (click)="state.panelOpen.set(false)"
+          >
+            ‹
+          </button>
+        </div>
+        <div class="head-row">
+          <span class="summary">
+            {{ alerts().length }} alerte{{ alerts().length > 1 ? 's' : '' }} · {{ state.radiusKm() }} km
+          </span>
+          <div class="head-actions">
+            @if (state.activeFilterCount() > 0) {
+              <button type="button" class="link-btn" (click)="state.resetFilters()">Réinitialiser</button>
+            }
+            <button
+              type="button"
+              class="filters-btn"
+              [class.on]="state.filtersOpen()"
+              [attr.aria-expanded]="state.filtersOpen()"
+              (click)="state.filtersOpen.set(!state.filtersOpen())"
+            >
+              ⚙ Filtres
+              @if (state.activeFilterCount() > 0) {
+                <span class="count">{{ state.activeFilterCount() }}</span>
+              }
+            </button>
+          </div>
+        </div>
+      </header>
 
-  <div class="alert-card">
-    <p class="alert-title">{{ alertTitle }}</p>
-    <div class="alert-meta">
-      <span>{{ date }}, {{ hour }}h</span>
-      @if (playerCount == 1) {
-        <span>1 joueur</span>
-      } @else {
-        <span>{{ playerCount }} joueurs</span>
-      }
-    </div>
-  </div>
-</aside>
+      <div class="panel-body">
+        @if (state.filtersOpen()) {
+          <app-filters></app-filters>
+        }
+
+        @for (a of alerts(); track a.id) {
+          <article class="alert-card" [class.full]="a.players >= a.maxPlayers">
+            <div class="alert-top">
+              <p class="alert-title">{{ a.zoneName }}</p>
+              <span class="alert-dist">{{ formatDistance(a.distanceKm) }}</span>
+            </div>
+            <div class="alert-meta">
+              <span>{{ formatWhen(a.dateTime) }}</span>
+              <span>{{ a.players }}/{{ a.maxPlayers }} joueurs</span>
+            </div>
+            <div class="alert-tags">
+              <span class="tag" [class.off]="!a.ball">🏐 {{ a.ball ? 'Ballon' : 'Pas de ballon' }}</span>
+              <span class="tag" [class.off]="!a.net">
+                <app-net-icon></app-net-icon> {{ a.net ? 'Filet' : 'Pas de filet' }}
+              </span>
+              <span class="tag level">{{ levelName(a.levelId) }}</span>
+            </div>
+          </article>
+        } @empty {
+          <div class="empty">
+            <p>Aucune alerte dans un rayon de {{ state.radiusKm() }} km avec ces filtres.</p>
+            @if (nextRadius(); as next) {
+              <button type="button" class="link-btn" (click)="state.radiusKm.set(next)">
+                Élargir à {{ next }} km
+              </button>
+            }
+            @if (state.activeFilterCount() > 0) {
+              <button type="button" class="link-btn" (click)="state.resetFilters()">
+                Retirer les filtres
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </aside>
+} @else {
+  <!-- Panneau réduit : simple pastille pour le rouvrir -->
+  <button type="button" class="panel-pill" (click)="state.panelOpen.set(true)">
+    Alertes à proximité · {{ alerts().length }} ›
+  </button>
+}

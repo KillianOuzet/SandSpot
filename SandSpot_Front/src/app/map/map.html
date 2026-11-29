@@ -1,3 +1,30 @@
 <div class="map-container">
-  <div id="map"></div>
+  <div #mapEl class="map-canvas"></div>
+
+  <!-- Éléments posés au-dessus de la carte -->
+  <div class="overlay legend">
+    <span><i class="dot spot"></i>Spot</span>
+    <span><i class="dot busy"></i>Alerte en cours</span>
+    <span><i class="ring"></i>Rayon {{ state.radiusKm() }} km</span>
+  </div>
+
+  <!-- Recentrer sur sa position : seulement quand le mode « Ma position » est actif -->
+  @if (state.reference().source === 'position') {
+    <button
+      type="button"
+      class="overlay locate-btn"
+      aria-label="Recentrer la carte sur ma position"
+      title="Recentrer sur ma position"
+      (click)="recenterOnUser()"
+    >
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
+        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+      </svg>
+    </button>
+  }
+
+  <!-- TODO : brancher sur la création d'alerte (modale) -->
+  <button type="button" class="overlay cta">+ Créer une alerte</button>
 </div>
