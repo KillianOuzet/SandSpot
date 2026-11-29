@@ -1,24 +1,101 @@
-<section class="detail-main">
-  <h2>Plage des Minimes</h2>
-  <div class="detail-sub">📍 Digue Richelieu, 17000 La Rochelle · Aujourd'hui, 18h</div>
-
-  <div class="detail-badges">
-    <span class="dbadge">2/4 joueurs</span>
-    <span class="mat-pill ok">🏐 Ballon fourni</span>
-    <span class="mat-pill missing">✕ Pas de terrain</span>
-    <span class="dbadge">Niveau loisir</span>
+<div class="detail-page">
+  <div class="detail-topbar">
+    <a class="detail-back" routerLink="/">‹ Retour à la carte</a>
   </div>
 
-  <p class="detail-desc">On cherche 2 joueurs pour compléter une partie amicale, ambiance détente. Prévoir crème solaire ☀️</p>
+  @if (loading() && !alert()) {
+    <p class="state-msg">Chargement de l'alerte…</p>
+  } @else if (notFound()) {
+    <p class="state-msg">Cette alerte n'existe pas ou a été annulée.</p>
+  } @else if (alert(); as a) {
+    <div class="detail-grid">
+      <section class="detail-main">
+        <h2>{{ a.zoneName }}</h2>
+        <div class="detail-sub">
+          📍 {{ a.zoneAddress }}, {{ a.zonePostalCode }} {{ a.zoneCity }} · {{ when() }}
+        </div>
 
-  <div class="chat-box">
-    <div class="chat-msg them">Salut, il reste 2 places !</div>
-    <div class="chat-msg me">Nickel, on arrive à 18h</div>
-    <div class="chat-msg them">Parfait, à tout à l'heure 🏐</div>
-    <div class="chat-spacer"></div>
-    <div class="chat-input">
-      <span>Écrire un message...</span>
-      <span class="chat-send">➤</span>
+        <div class="detail-badges">
+          <span class="dbadge" [class.missing]="isFull()"
+            >{{ a.players }}/{{ a.maxPlayers }} joueurs</span
+          >
+          <span class="dbadge" [class.missing]="!a.ball">
+            🏐 {{ a.ball ? 'Ballon fourni' : 'Pas de ballon' }}
+          </span>
+          <span class="dbadge" [class.missing]="!a.net">
+            <app-net-icon></app-net-icon> {{ a.net ? 'Filet fourni' : 'Pas de filet' }}
+          </span>
+          <span class="dbadge">{{ a.levelName }}</span>
+          @if (isPast()) {
+            <span class="dbadge done">Terminée</span>
+          }
+        </div>
+
+        @if (a.description) {
+          <p class="detail-desc">{{ a.description }}</p>
+        }
+
+        <!-- TODO (ticket « Chat temps réel ») : messages via SignalR, un groupe par alerte -->
+        <div class="chat-box">
+          <p class="chat-placeholder">
+            @if (a.hasJoined) {
+              Le chat de l'alerte arrive bientôt : tu pourras y échanger avec les autres joueurs.
+            } @else {
+              Rejoins l'alerte pour discuter avec les joueurs inscrits.
+            }
+          </p>
+          <div class="chat-input">
+            <span>Écrire un message…</span>
+            <span class="chat-send">➤</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="detail-side">
+        <div>
+          <h4>Joueurs ({{ a.players }}/{{ a.maxPlayers }})</h4>
+          @for (p of a.participants ?? []; track $index) {
+            <div class="player">
+              <span class="av">{{ initial(p.username) }}</span>
+              {{ p.username }}
+              @if (p.isCreator) {
+                <span class="host-tag">Organisateur</span>
+              }
+            </div>
+          }
+        </div>
+
+        @if (errorMessage(); as msg) {
+          <div class="error-msg">{{ msg }}</div>
+        }
+
+        <div class="actions">
+          @if (isPast()) {
+            <button type="button" class="panel-cta" disabled>Alerte terminée</button>
+          } @else if (a.isCreator) {
+            <button type="button" class="panel-cta" (click)="alertEditor.openEdit(a)">
+              Modifier l'alerte
+            </button>
+          } @else if (a.hasJoined) {
+            <button type="button" class="panel-cta leave" [disabled]="busy()" (click)="leave()">
+              Quitter le groupe
+            </button>
+          } @else if (isFull()) {
+            <button type="button" class="panel-cta" disabled>Alerte complète</button>
+          } @else {
+            <button type="button" class="panel-cta" [disabled]="busy()" (click)="join()">
+              Rejoindre l'alerte
+            </button>
+          }
+
+          <!-- Un admin qui n'est pas l'organisateur peut aussi modifier ou annuler l'alerte -->
+          @if (a.canEdit && !a.isCreator && !isPast()) {
+            <button type="button" class="admin-link" (click)="alertEditor.openEdit(a)">
+              Modifier en tant qu'admin
+            </button>
+          }
+        </div>
+      </aside>
     </div>
-  </div>
-</section>
+  }
+</div>

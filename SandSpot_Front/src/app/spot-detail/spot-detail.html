@@ -15,27 +15,70 @@
 
   <div class="panel-sec">
     <h4>Météo</h4>
-    <div class="weather-now">
-      ☀️<span class="t">24°C</span><span>Vent 12 km/h</span>
-    </div>
+    <div class="weather-now">☀️<span class="t">24°C</span><span>Vent 12 km/h</span></div>
     <div class="forecast">
-      <div><div>14h</div><div class="fe">☀️</div><div>25°</div></div>
-      <div><div>16h</div><div class="fe">🌤️</div><div>24°</div></div>
-      <div><div>18h</div><div class="fe">🌤️</div><div>21°</div></div>
-      <div><div>20h</div><div class="fe">🌙</div><div>18°</div></div>
+      <div>
+        <div>14h</div>
+        <div class="fe">☀️</div>
+        <div>25°</div>
+      </div>
+      <div>
+        <div>16h</div>
+        <div class="fe">🌤️</div>
+        <div>24°</div>
+      </div>
+      <div>
+        <div>18h</div>
+        <div class="fe">🌤️</div>
+        <div>21°</div>
+      </div>
+      <div>
+        <div>20h</div>
+        <div class="fe">🌙</div>
+        <div>18°</div>
+      </div>
     </div>
   </div>
 
   <div class="panel-sec">
     <h4>Alertes sur ce spot</h4>
-    <div class="alert-card">
-      <p class="alert-title">Aujourd'hui, 18h</p>
-      <div class="alert-meta">
-        <span>2/4 joueurs</span>
-        <span>🏐 dispo · pas de terrain</span>
-      </div>
+    <div class="alert-list">
+      @for (a of alerts(); track a.id) {
+        <div
+          class="alert-card clickable"
+          [class.full]="a.players >= a.maxPlayers"
+          role="link"
+          tabindex="0"
+          [attr.aria-label]="'Voir l\'alerte ' + a.zoneName"
+          (click)="openDetail(a.id)"
+          (keydown.enter)="openDetail(a.id)"
+        >
+          <div class="alert-top">
+            <p class="alert-title">{{ formatWhen(a.dateTime) }}</p>
+            @if (a.canEdit) {
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="$event.stopPropagation(); alertEditor.openEdit(a)"
+              >
+                Modifier
+              </button>
+            }
+          </div>
+          <div class="alert-meta">
+            <span>{{ a.players }}/{{ a.maxPlayers }} joueurs</span>
+            <span>
+              {{ a.ball ? '🏐 dispo' : 'pas de ballon' }} · {{ a.net ? 'filet' : 'pas de filet' }}
+            </span>
+          </div>
+        </div>
+      } @empty {
+        <p class="empty">Aucune alerte prévue ici cette semaine.</p>
+      }
     </div>
   </div>
 
-  <button type="button" class="panel-cta">+ Créer une alerte ici</button>
+  <button type="button" class="panel-cta" (click)="alertEditor.openCreate(zone())">
+    + Créer une alerte ici
+  </button>
 </div>

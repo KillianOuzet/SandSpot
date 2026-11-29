@@ -1,0 +1,200 @@
+<div class="modal-wrap">
+  <div class="modal-dim" (click)="close()"></div>
+
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="alert-form-title">
+    <div class="modal-head">
+      <h3 id="alert-form-title">{{ isEdit() ? "Modifier l'alerte" : 'Créer une alerte' }}</h3>
+      <button type="button" class="close-btn" aria-label="Fermer" (click)="close()">✕</button>
+    </div>
+
+    <form (submit)="$event.preventDefault(); submit()">
+      <!-- Lieu -->
+      <div class="form-group">
+        <label for="alert-zone">Lieu</label>
+        @if (zoneLocked()) {
+          <div class="form-input disabled">📍 {{ zoneLabel() }}</div>
+        } @else if (zone(); as z) {
+          <div class="form-input chosen">
+            <span
+              >📍 <b>{{ z.name }}</b> · {{ z.city }}</span
+            >
+            <button type="button" class="link-btn" (click)="clearZone()">Changer</button>
+          </div>
+        } @else {
+          <input
+            id="alert-zone"
+            type="search"
+            class="form-input"
+            placeholder="🔍 Plage, ville…"
+            autocomplete="off"
+            [value]="zoneQuery()"
+            (input)="zoneQuery.set($any($event.target).value)"
+          />
+          @if (zoneResults().length > 0) {
+            <div class="dropdown" role="listbox">
+              @for (z of zoneResults(); track z.id) {
+                <button type="button" role="option" (click)="chooseZone(z)">
+                  📍 <b>{{ z.name }}</b> · {{ z.city }}
+                </button>
+              }
+            </div>
+          } @else if (zoneQuery().trim().length >= 2) {
+            <div class="hint">Aucun terrain référencé ne correspond.</div>
+          } @else {
+            <div class="hint">Tape au moins 2 lettres du nom du terrain ou de la ville.</div>
+          }
+        }
+      </div>
+
+      <!-- Date et heure -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="alert-day">Date</label>
+          @if (isEdit()) {
+            <div class="form-input disabled">{{ formatDay(day()) }}</div>
+          } @else {
+            <input
+              id="alert-day"
+              type="date"
+              class="form-input"
+              [min]="minDay"
+              [max]="maxDay"
+              [value]="day()"
+              (input)="day.set($any($event.target).value)"
+            />
+          }
+        </div>
+        <div class="form-group">
+          <label for="alert-time">Heure</label>
+          @if (isEdit()) {
+            <div class="form-input disabled">{{ time().replace(':', 'h') }}</div>
+          } @else {
+            <input
+              id="alert-time"
+              type="time"
+              class="form-input"
+              step="900"
+              [value]="time()"
+              (input)="time.set($any($event.target).value)"
+            />
+          }
+        </div>
+      </div>
+      @if (isEdit()) {
+        <div class="hint locked-hint">
+          Lieu et date non modifiables : crée une nouvelle alerte si besoin.
+        </div>
+      } @else if (dateError(); as err) {
+        <div class="field-error locked-hint">{{ err }}</div>
+      }
+
+      <!-- Matériel -->
+      <div class="form-group">
+        <span class="group-label">Matériel</span>
+        <button
+          type="button"
+          class="toggle-row"
+          role="switch"
+          [attr.aria-checked]="ball()"
+          (click)="ball.set(!ball())"
+        >
+          <span>🏐 Ballon fourni</span>
+          <span class="switch" [class.on]="ball()"><i></i></span>
+        </button>
+        <button
+          type="button"
+          class="toggle-row"
+          role="switch"
+          [attr.aria-checked]="net()"
+          (click)="net.set(!net())"
+        >
+          <span><app-net-icon></app-net-icon> Filet fourni (sur place ou apporté)</span>
+          <span class="switch" [class.on]="net()"><i></i></span>
+        </button>
+      </div>
+
+      <!-- Niveau -->
+      <div class="form-group">
+        <span class="group-label">Niveau</span>
+        <div class="segmented" role="radiogroup" aria-label="Niveau">
+          @for (l of levels; track l.id) {
+            <button
+              type="button"
+              class="seg"
+              role="radio"
+              [class.on]="levelId() === l.id"
+              [attr.aria-checked]="levelId() === l.id"
+              (click)="levelId.set(l.id)"
+            >
+              {{ l.name }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Places -->
+      <div class="form-group">
+        <span class="group-label">Places max</span>
+        <div class="stepper">
+          <button
+            type="button"
+            aria-label="Une place de moins"
+            [disabled]="maxPlayers() <= minPlayers()"
+            (click)="stepPlayers(-1)"
+          >
+            –
+          </button>
+          <b aria-live="polite">{{ maxPlayers() }}</b>
+          <button
+            type="button"
+            aria-label="Une place de plus"
+            [disabled]="maxPlayers() >= maxPlayersLimit"
+            (click)="stepPlayers(1)"
+          >
+            +
+          </button>
+        </div>
+        @if (isEdit() && minPlayers() > 2 && maxPlayers() === minPlayers()) {
+          <div class="hint">
+            Minimum {{ minPlayers() }} : déjà atteint par les joueurs inscrits.
+          </div>
+        }
+      </div>
+
+      <!-- Note -->
+      <div class="form-group">
+        <label for="alert-note">Note (facultatif)</label>
+        <textarea
+          id="alert-note"
+          class="form-input"
+          rows="2"
+          placeholder="Prévoir de la crème solaire…"
+          [attr.maxlength]="descriptionMaxLength"
+          [value]="description()"
+          (input)="description.set($any($event.target).value)"
+        ></textarea>
+      </div>
+
+      @if (errorMessage(); as msg) {
+        <div class="field-error api-error">{{ msg }}</div>
+      }
+
+      <button type="submit" class="modal-cta" [disabled]="!canSubmit()">
+        @if (saving()) {
+          Enregistrement…
+        } @else {
+          {{ isEdit() ? 'Enregistrer les modifications' : "Publier l'alerte" }}
+        }
+      </button>
+
+      @if (isEdit()) {
+        <button type="button" class="danger-link" [disabled]="saving()" (click)="remove()">
+          {{ confirmingDelete() ? "Confirmer l'annulation de l'alerte ?" : "Annuler l'alerte" }}
+        </button>
+        @if (confirmingDelete()) {
+          <div class="hint centered">L'alerte, ses inscriptions et son chat seront supprimés.</div>
+        }
+      }
+    </form>
+  </div>
+</div>

@@ -215,3 +215,20 @@ h3 {
 .empty p {
   margin: 0;
 }
+
+/* Lien « Modifier » visible pour l'organisateur et les admins */
+.link-btn.edit {
+  margin-left: auto;
+}
+
+/* Carte cliquable : mène au détail de l'alerte */
+.alert-card.clickable {
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.alert-card.clickable:hover,
+.alert-card.clickable:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+}

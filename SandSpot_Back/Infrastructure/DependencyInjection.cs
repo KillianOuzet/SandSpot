@@ -25,6 +25,7 @@ public static class DependencyInjection
 
         services.AddScoped<IZoneRepository, ZoneRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IAlertRepository, AlertRepository>();
 
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IJwtProvider, JwtProvider>();

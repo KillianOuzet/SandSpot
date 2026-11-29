@@ -1,21 +1,52 @@
-<div class="mycard" [class.past]="alert().status === 'Terminée'">
+<div
+  class="mycard"
+  [class.past]="status() === 'done'"
+  role="link"
+  tabindex="0"
+  [attr.aria-label]="'Voir l\'alerte ' + alert().zoneName"
+  (click)="openDetail()"
+  (keydown.enter)="openDetail()"
+>
   <div class="mycard-info">
     <h4>
-      {{ alert().title }}
-      <span class="status" [class]="alert().status">{{ alert().status }}</span>
+      {{ alert().zoneName }}
+      <span class="status" [class]="status()">{{ statusLabel() }}</span>
     </h4>
     <div class="mycard-meta">
-      <span>{{ alert().date }}</span>
-      <span>{{ alert().playersCount }}</span>
-      <span>{{ alert().details }}</span>
+      <span>{{ when() }}</span>
+      <span>{{ alert().players }}/{{ alert().maxPlayers }} joueurs</span>
+      @if (alert().isCreator) {
+        <span>{{ alert().levelName }}</span>
+      } @else {
+        <span>Organisé par {{ alert().creatorUsername }}</span>
+      }
     </div>
+    @if (errorMessage(); as msg) {
+      <div class="card-error">{{ msg }}</div>
+    }
   </div>
 
-  @if (alert().status == 'Terminée') {
-    <button class="btn-out">Voir</button>
-  } @else if (alert().isCreatedByMe) {
-    <button class="btn-out">Modifier</button>
-  } @else {
-    <button class="btn-out coral">Quitter le groupe</button>
+  <!-- stopPropagation : le bouton fait son action sans ouvrir le détail -->
+  @if (status() === 'done') {
+    <button type="button" class="btn-out" (click)="$event.stopPropagation(); openDetail()">
+      Voir
+    </button>
+  } @else if (alert().canEdit) {
+    <button
+      type="button"
+      class="btn-out"
+      (click)="$event.stopPropagation(); alertEditor.openEdit(alert())"
+    >
+      Modifier
+    </button>
+  } @else if (alert().hasJoined) {
+    <button
+      type="button"
+      class="btn-out coral"
+      [disabled]="leaving()"
+      (click)="$event.stopPropagation(); leave()"
+    >
+      Quitter le groupe
+    </button>
   }
 </div>

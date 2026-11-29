@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth';
 import { Auth } from '../auth/auth';
@@ -12,14 +12,14 @@ import { Auth } from '../auth/auth';
 export class Navbar {
   authService = inject(AuthService);
 
-  isAuthModalOpen = signal(false);
-
+  // L'état de la modale vit dans AuthService : une action réservée (ex. « Créer une alerte »)
+  // peut aussi l'ouvrir depuis un autre composant
   openAuthModal() {
-    this.isAuthModalOpen.set(true);
+    this.authService.openLoginModal();
   }
 
   closeAuthModal() {
-    this.isAuthModalOpen.set(false);
+    this.authService.closeLoginModal();
   }
 
   logout() {

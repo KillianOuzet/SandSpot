@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   OnDestroy,
+  computed,
   effect,
   inject,
   viewChild,
@@ -11,6 +12,8 @@ import * as L from 'leaflet';
 import 'leaflet.markercluster';
 import { ZoneService, Zone } from '../core/zone';
 import { MapStateService } from '../core/map-state';
+import { AlertService } from '../core/alert';
+import { AlertEditorService } from '../core/alert-editor';
 
 @Component({
   selector: 'app-map',
@@ -24,13 +27,34 @@ export class Map implements AfterViewInit, OnDestroy {
   private resizeObserver?: ResizeObserver;
   private radiusCircle?: L.Circle;
   private userMarker?: L.CircleMarker;
+  // Marqueur de chaque terrain, pour mettre à jour son pin quand les alertes changent
+  private markersByZone = new globalThis.Map<number, L.Marker>();
 
   private mapEl = viewChild.required<ElementRef<HTMLDivElement>>('mapEl');
 
   private zoneService = inject(ZoneService);
   protected state = inject(MapStateService);
+  private alertService = inject(AlertService);
+  protected alertEditor = inject(AlertEditorService);
+
+  /** Nombre d'alertes à venir par terrain : un terrain avec alerte passe en corail. */
+  private readonly alertCountByZone = computed(() => {
+    const counts = new globalThis.Map<number, number>();
+    for (const a of this.alertService.upcoming()) {
+      if (a.dateTime > new Date()) counts.set(a.zoneId, (counts.get(a.zoneId) ?? 0) + 1);
+    }
+    return counts;
+  });
 
   constructor() {
+    // Quand une alerte est créée, modifiée ou supprimée, on redessine les pins concernés
+    effect(() => {
+      this.alertCountByZone();
+      this.markersByZone.forEach((marker) =>
+        this.setMarkerSelected(marker, marker === this.lastMarkerSelected),
+      );
+    });
+
     // Quand la sélection est annulée (ex. « Retour à la liste »), on remet le marqueur par défaut
     effect(() => {
       if (this.state.selectedZone() === null && this.lastMarkerSelected) {
@@ -256,8 +280,9 @@ export class Map implements AfterViewInit, OnDestroy {
 
   /** Met un marqueur en état sélectionné (ou non) : icône + premier plan. */
   private setMarkerSelected(marker: L.Marker, selected: boolean): void {
-    // TODO : passer le vrai nombre d'alertes de la zone quand l'API des alertes existera
-    marker.setIcon(this.buildPinIcon(selected, 0));
+    const zoneId = (marker.options as { zoneId?: number }).zoneId;
+    const count = zoneId !== undefined ? (this.alertCountByZone().get(zoneId) ?? 0) : 0;
+    marker.setIcon(this.buildPinIcon(selected, count));
     marker.setZIndexOffset(selected ? 1000 : 0); // au-dessus des pins voisins
   }
 
@@ -272,12 +297,15 @@ export class Map implements AfterViewInit, OnDestroy {
 
   private addSpotsToMap(zones: Zone[]): void {
     this.markerClusterGroup.clearLayers();
+    this.markersByZone.clear();
 
     zones.forEach((zone) => {
       const marker = L.marker([zone.latitude, zone.longitude], {
-        icon: this.buildPinIcon(false, 0),
+        icon: this.buildPinIcon(false, this.alertCountByZone().get(zone.id) ?? 0),
         title: zone.name,
-      });
+        zoneId: zone.id, // option personnalisée, relue par setMarkerSelected
+      } as L.MarkerOptions);
+      this.markersByZone.set(zone.id, marker);
 
       marker.on('click', () => {
         if (this.lastMarkerSelected) {
