@@ -1,6 +1,7 @@
 @API_HostAddress = http://localhost:5103
 
-GET {{API_HostAddress}}/weatherforecast/
+# Météo de la journée sur un terrain (Open-Meteo)
+GET {{API_HostAddress}}/api/zones/1/weather
 Accept: application/json
 
 ###

@@ -1,12 +1,13 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Zone } from '../core/zone';
+import { ZoneWeather } from '../zone-weather/zone-weather';
 import { AlertService } from '../core/alert';
 import { AlertEditorService } from '../core/alert-editor';
 import { formatWhen } from '../core/alert-format';
 
 @Component({
-  imports: [],
+  imports: [ZoneWeather],
   selector: 'app-spot-detail',
   styleUrl: './spot-detail.css',
   templateUrl: './spot-detail.html',

@@ -171,6 +171,56 @@
   border-radius: 999px;
 }
 
+/* --- Infos terrain (avis + météo) --- */
+.zone-info {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.stars {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.stars.small {
+  font-size: 11px;
+}
+
+.reviews {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reviews li {
+  display: flex;
+  flex-direction: column;
+  font-size: 11.5px;
+}
+
+.review-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.review-text {
+  color: var(--ink-soft);
+}
+
 .error-msg {
   font-size: 12px;
   color: var(--coral);
