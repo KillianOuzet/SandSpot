@@ -4,9 +4,10 @@ import { Zone } from '../core/zone';
 import { AlertService } from '../core/alert';
 import { AlertEditorService } from '../core/alert-editor';
 import { formatWhen } from '../core/alert-format';
+import { ZoneReviews } from '../zone-reviews/zone-reviews';
 
 @Component({
-  imports: [],
+  imports: [ZoneReviews],
   selector: 'app-spot-detail',
   styleUrl: './spot-detail.css',
   templateUrl: './spot-detail.html',

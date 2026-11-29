@@ -1,7 +1,4 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using Application.DTOs;
-using Application.Exceptions;
 using Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +13,7 @@ namespace API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class AlertsController : ControllerBase
+public class AlertsController : ApiControllerBase
 {
     private readonly IAlertService _alertService;
 
@@ -85,47 +82,4 @@ public class AlertsController : ControllerBase
             await _alertService.DeleteAsync(id, requester, ct);
             return NoContent();
         });
-
-    // --- Outils ---
-
-    /// <summary>
-    /// Lit l'utilisateur dans le JWT. Renvoie null pour un visiteur non connecté.
-    /// Le claim « sub » est renommé en NameIdentifier par le middleware JWT : on accepte les deux.
-    /// </summary>
-    private Requester? GetRequester()
-    {
-        var id = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        if (!int.TryParse(id, out var userId)) return null;
-
-        return new Requester(userId, User.IsInRole("Admin"));
-    }
-
-    private Task<IActionResult> HandleAuthenticated(Func<Requester, Task<IActionResult>> action)
-    {
-        var requester = GetRequester();
-        if (requester == null) return Task.FromResult<IActionResult>(Unauthorized());
-
-        return Handle(() => action(requester));
-    }
-
-    /// <summary>Traduit les exceptions métier en codes HTTP, avec le même format que AuthController.</summary>
-    private async Task<IActionResult> Handle(Func<Task<IActionResult>> action)
-    {
-        try
-        {
-            return await action();
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFound(new { Error = ex.Message });
-        }
-        catch (ForbiddenException ex)
-        {
-            return StatusCode(StatusCodes.Status403Forbidden, new { Error = ex.Message });
-        }
-        catch (BusinessRuleException ex)
-        {
-            return BadRequest(new { Error = ex.Message });
-        }
-    }
 }

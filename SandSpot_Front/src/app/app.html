@@ -5,7 +5,14 @@
   <router-outlet></router-outlet>
 </main>
 
-<!-- Modale de création / modification d'alerte (une nouvelle instance à chaque ouverture) -->
+<!--
+  Modale de création / modification d'alerte (une nouvelle instance à chaque ouverture).
+  @defer : son code (≈ 5 kB compressés) est un fichier à part, téléchargé seulement à la première
+  ouverture. Un visiteur qui ne crée jamais d'alerte ne le télécharge pas ; le fichier vient de
+  notre serveur et reste ensuite en cache, le délai à la première ouverture est imperceptible.
+-->
 @if (alertEditor.state(); as editorState) {
-  <app-alert-form [config]="editorState"></app-alert-form>
+  @defer (on immediate) {
+    <app-alert-form [config]="editorState"></app-alert-form>
+  }
 }

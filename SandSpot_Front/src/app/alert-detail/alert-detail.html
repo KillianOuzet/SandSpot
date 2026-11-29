@@ -65,6 +65,11 @@
           }
         </div>
 
+        <div>
+          <h4>Infos terrain</h4>
+          <app-zone-reviews [zoneId]="a.zoneId" [compact]="true"></app-zone-reviews>
+        </div>
+
         @if (errorMessage(); as msg) {
           <div class="error-msg">{{ msg }}</div>
         }
