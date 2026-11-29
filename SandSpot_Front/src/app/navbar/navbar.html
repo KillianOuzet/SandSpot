@@ -26,6 +26,6 @@
   </div>
 </div>
 
-@if (isAuthModalOpen()) {
+@if (authService.loginModalOpen()) {
   <app-auth (closeModal)="closeAuthModal()"></app-auth>
 }

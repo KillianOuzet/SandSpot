@@ -16,9 +16,28 @@ export class AuthService {
 
   isLoggedIn = signal<boolean>(this.hasToken());
 
+  /**
+   * Modale de connexion, ouverte depuis la navbar ou par une action réservée aux inscrits
+   * (ex. « Créer une alerte » en tant que visiteur).
+   */
+  readonly loginModalOpen = signal(false);
+
   // Vérifie la présence du JWT dans le stockage local
   private hasToken(): boolean {
     return !!localStorage.getItem('token');
+  }
+
+  /** JWT courant, lu par l'intercepteur HTTP. */
+  token(): string | null {
+    return localStorage.getItem('token');
+  }
+
+  openLoginModal() {
+    this.loginModalOpen.set(true);
+  }
+
+  closeLoginModal() {
+    this.loginModalOpen.set(false);
   }
 
   // Appel HTTP pour l'inscription

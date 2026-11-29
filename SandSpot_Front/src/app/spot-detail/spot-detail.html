@@ -3,7 +3,7 @@
   <h3 class="panel-title">{{ zone().name }}</h3>
   <div class="panel-addr">📍 {{ zone().address }}, {{ zone().postalCode }} {{ zone().city }}</div>
 
-  <!-- TODO : note et alertes encore en données fixes -->
+  <!-- TODO : la note est encore en données fixes -->
 
   <div class="panel-sec">
     <h4>Note de la zone</h4>
@@ -17,14 +17,43 @@
 
   <div class="panel-sec">
     <h4>Alertes sur ce spot</h4>
-    <div class="alert-card">
-      <p class="alert-title">Aujourd'hui, 18h</p>
-      <div class="alert-meta">
-        <span>2/4 joueurs</span>
-        <span>🏐 dispo · pas de terrain</span>
-      </div>
+    <div class="alert-list">
+      @for (a of alerts(); track a.id) {
+        <div
+          class="alert-card clickable"
+          [class.full]="a.players >= a.maxPlayers"
+          role="link"
+          tabindex="0"
+          [attr.aria-label]="'Voir l\'alerte ' + a.zoneName"
+          (click)="openDetail(a.id)"
+          (keydown.enter)="openDetail(a.id)"
+        >
+          <div class="alert-top">
+            <p class="alert-title">{{ formatWhen(a.dateTime) }}</p>
+            @if (a.canEdit) {
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="$event.stopPropagation(); alertEditor.openEdit(a)"
+              >
+                Modifier
+              </button>
+            }
+          </div>
+          <div class="alert-meta">
+            <span>{{ a.players }}/{{ a.maxPlayers }} joueurs</span>
+            <span>
+              {{ a.ball ? '🏐 dispo' : 'pas de ballon' }} · {{ a.net ? 'filet' : 'pas de filet' }}
+            </span>
+          </div>
+        </div>
+      } @empty {
+        <p class="empty">Aucune alerte prévue ici cette semaine.</p>
+      }
     </div>
   </div>
 
-  <button type="button" class="panel-cta">+ Créer une alerte ici</button>
+  <button type="button" class="panel-cta" (click)="alertEditor.openCreate(zone())">
+    + Créer une alerte ici
+  </button>
 </div>

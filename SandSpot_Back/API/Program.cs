@@ -24,6 +24,7 @@ builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("De
 builder.Services.AddScoped<MetierZone>();
 builder.Services.AddScoped<MetierWeather>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAlertService, AlertService>();
 
 // Vérifie les tokens entrants
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

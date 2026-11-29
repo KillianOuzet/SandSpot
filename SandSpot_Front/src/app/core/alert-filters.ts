@@ -1,4 +1,4 @@
-import { ALL_LEVELS_ID, NearbyAlert } from './models/nearby-alert.model';
+import { ALL_LEVELS_ID, Alert } from './models/alert.model';
 
 export type TimeSlot = 'Matin' | 'Après-midi' | 'Soir';
 
@@ -15,7 +15,7 @@ export interface AlertCriteria {
   levelId: number | null;
 }
 
-export interface FilteredAlert extends NearbyAlert {
+export interface FilteredAlert extends Alert {
   distanceKm: number;
 }
 
@@ -45,10 +45,10 @@ export function distanceKm(lat1: number, lng1: number, lat2: number, lng2: numbe
 }
 
 /**
- * Filtrage côté client, utilisé tant que le back ne fournit pas la route des alertes.
- * Il décrit la règle métier que le back devra appliquer (avec PostGIS pour le rayon).
+ * Filtrage côté client des alertes des 7 prochains jours renvoyées par GET /api/alerts.
+ * Le volume est faible (une semaine d'alertes) ; si besoin, ces critères pourront passer côté back (PostGIS pour le rayon).
  */
-export function filterAlerts(alerts: NearbyAlert[], c: AlertCriteria): FilteredAlert[] {
+export function filterAlerts(alerts: Alert[], c: AlertCriteria): FilteredAlert[] {
   const now = new Date();
   const lastDay = new Date(now);
   lastDay.setDate(now.getDate() + 6);

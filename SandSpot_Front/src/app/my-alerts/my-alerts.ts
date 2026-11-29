@@ -1,6 +1,7 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { AlertCard } from '../alert-card/alert-card';
-import { Alert } from '../core/models/alert.model';
+import { AlertService } from '../core/alert';
+import { AuthService } from '../core/auth';
 
 @Component({
   imports: [AlertCard],
@@ -9,44 +10,32 @@ import { Alert } from '../core/models/alert.model';
   templateUrl: './my-alerts.html',
 })
 export class MyAlerts {
+  private alertService = inject(AlertService);
+  protected auth = inject(AuthService);
+
   // L'état de l'onglet actif stocké dans un Signal
   activeTab = signal<'created' | 'joined'>('created');
 
-  // La liste brute stockée dans un Signal
-  allAlerts = signal<Alert[]>([
-    {
-      id: 1,
-      title: 'Plage des Minimes',
-      date: "Aujourd'hui, 18h",
-      playersCount: '2/4 joueurs',
-      details: 'Débutant, Intermédiaire',
-      status: 'À venir',
-      isCreatedByMe: true,
-    },
-    {
-      id: 2,
-      title: 'Plage de la Concurrence',
-      date: 'Hier, 10h',
-      playersCount: '4/4 joueurs',
-      details: 'Tous niveaux',
-      status: 'Terminée',
-      isCreatedByMe: true,
-    },
-    {
-      id: 3,
-      title: 'Beach stadium Aytré',
-      date: 'Samedi, 15h',
-      playersCount: '3/6 joueurs',
-      details: 'Organisé par Lucas',
-      status: 'À venir',
-      isCreatedByMe: false,
-    },
-  ]);
+  constructor() {
+    // Rechargement à l'arrivée sur la page, pour voir les nouveaux inscrits
+    if (this.auth.isLoggedIn()) this.alertService.loadMine();
+  }
 
-  // Ce signal se recalcule automatiquement dès que activeTab() change
+  /**
+   * Alertes de l'onglet actif : à venir d'abord (la plus proche en tête), puis les terminées
+   * (la plus récente en tête).
+   */
   filteredAlerts = computed(() => {
     const isCreated = this.activeTab() === 'created';
-    return this.allAlerts().filter((a) => a.isCreatedByMe === isCreated);
+    const now = Date.now();
+    const list = this.alertService.mine().filter((a) => a.isCreator === isCreated);
+    const upcoming = list
+      .filter((a) => a.dateTime.getTime() > now)
+      .sort((a, b) => a.dateTime.getTime() - b.dateTime.getTime());
+    const past = list
+      .filter((a) => a.dateTime.getTime() <= now)
+      .sort((a, b) => b.dateTime.getTime() - a.dateTime.getTime());
+    return [...upcoming, ...past];
   });
 
   // Méthode pour changer la valeur du signal

@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { MapStateService, RADIUS_OPTIONS } from '../core/map-state';
 import { TimeSlot, toIsoDay } from '../core/alert-filters';
-import { LEVELS } from '../core/models/nearby-alert.model';
+import { LEVELS } from '../core/models/alert.model';
 import { NetIcon } from '../net-icon/net-icon';
 
 interface DayOption {
