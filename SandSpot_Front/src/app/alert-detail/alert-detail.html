@@ -65,10 +65,12 @@
           }
         </div>
 
-        <div>
-          <h4>Infos terrain</h4>
+        <!-- Infos du terrain de l'alerte : note des joueurs et météo du jour de la partie -->
+        <section class="zone-info" aria-labelledby="zone-info-title">
+          <h4 id="zone-info-title">Infos terrain</h4>
           <app-zone-reviews [zoneId]="a.zoneId" [compact]="true"></app-zone-reviews>
-        </div>
+          <app-zone-weather [zoneId]="a.zoneId" [focusAt]="a.dateTime" />
+        </section>
 
         @if (errorMessage(); as msg) {
           <div class="error-msg">{{ msg }}</div>

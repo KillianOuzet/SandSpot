@@ -8,13 +8,14 @@ import { formatWhen } from '../core/alert-format';
 import { Alert } from '../core/models/alert.model';
 import { NetIcon } from '../net-icon/net-icon';
 import { ZoneReviews } from '../zone-reviews/zone-reviews';
+import { ZoneWeather } from '../zone-weather/zone-weather';
 
 /**
  * Détail complet d'une alerte (maquette, écran 6) : infos, joueurs inscrits,
  * bouton pour rejoindre / quitter, et emplacement du futur chat temps réel.
  */
 @Component({
-  imports: [RouterLink, NetIcon, ZoneReviews],
+  imports: [RouterLink, NetIcon, ZoneReviews, ZoneWeather],
   selector: 'app-alert-detail',
   styleUrl: './alert-detail.css',
   templateUrl: './alert-detail.html',

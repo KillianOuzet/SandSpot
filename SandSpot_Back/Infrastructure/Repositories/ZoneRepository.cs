@@ -83,6 +83,15 @@ public class ZoneRepository : IZoneRepository
         }).ToList();
     }
 
+    public async Task<Point?> GetLocationAsync(int zoneId, CancellationToken cancellationToken = default)
+    {
+        // On ne lit que la colonne de position, pas toute la ligne
+        return await _context.Zones
+            .Where(z => z.Id == zoneId)
+            .Select(z => z.Location)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<bool> ExistsAsync(Point location, CancellationToken cancellationToken = default)
     {
         return await _context.Zones.AnyAsync(z => z.Location.IsWithinDistance(location, 0.0001), cancellationToken);

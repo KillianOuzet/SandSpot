@@ -2,6 +2,7 @@ using Application.Interfaces;
 using Infrastructure.Authentication;
 using Infrastructure.Data;
 using Infrastructure.Repositories;
+using Infrastructure.Weather;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -30,6 +31,13 @@ public static class DependencyInjection
 
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IJwtProvider, JwtProvider>();
+
+        // Fournisseur météo : timeout court pour ne pas bloquer la fiche d'un terrain si Open-Meteo est lent
+        services.AddHttpClient<IWeatherProvider, OpenMeteoWeatherProvider>(client =>
+        {
+            client.BaseAddress = new Uri(OpenMeteoWeatherProvider.BaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(5);
+        });
 
         return services;
     }

@@ -171,6 +171,19 @@
   border-radius: 999px;
 }
 
+/* --- Infos terrain (avis + météo) --- */
+.zone-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.zone-info h4 {
+  margin-bottom: 0;
+}
+
 .error-msg {
   font-size: 12px;
   color: var(--coral);

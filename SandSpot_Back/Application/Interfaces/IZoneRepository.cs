@@ -18,6 +18,11 @@ public interface IZoneRepository
     /// <returns></returns>
     Task<List<ZoneDto>> GetNearbyZones(Point point,double distance,CancellationToken cancellationToken = default);
     
+    /// <summary>
+    /// Renvoie la position d'un terrain, ou null si le terrain n'existe pas
+    /// </summary>
+    Task<Point?> GetLocationAsync(int zoneId, CancellationToken cancellationToken = default);
+
     Task<bool> ExistsAsync(Point location, CancellationToken cancellationToken = default);
     void AddZone(Zone zone);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

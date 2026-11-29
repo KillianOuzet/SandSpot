@@ -4,8 +4,24 @@
     {
       "name": "front",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "SandSpot_Front", "start"],
+      "runtimeArgs": [
+        "--prefix",
+        "SandSpot_Front",
+        "start"
+      ],
       "port": 4200
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "SandSpot_Back/API",
+        "--launch-profile",
+        "https"
+      ],
+      "port": 5103
     }
   ]
 }
