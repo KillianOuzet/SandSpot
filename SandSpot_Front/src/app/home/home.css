@@ -1,6 +1,42 @@
-.body-grid {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 250px;
-  min-height: 600px;
-  background: var(--bg);
+/*
+ * Écran carte : la carte est le fond de la page, le panneau des alertes flotte au-dessus.
+ * C'est la page qui place ses enfants, les composants ne décident pas de leur position.
+ */
+:host {
+  display: block;
+  height: 100%;
+}
+
+.map-page {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+app-map {
+  position: absolute;
+  inset: 0;
+}
+
+/* Panneau flottant à gauche, avec une marge autour pour laisser respirer la carte */
+app-sidebar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  bottom: 16px;
+  width: 360px;
+  z-index: 10; /* au-dessus de la carte et de ses éléments en surimpression */
+}
+
+/* --- Mobile : le panneau devient une feuille en bas de l'écran --- */
+@media (max-width: 767px) {
+  app-sidebar {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    max-height: 60%;
+    justify-content: flex-end;
+  }
 }

@@ -1,0 +1,17 @@
+/*
+ * Coque de l'application : occupe exactement la hauteur de l'écran.
+ * La navbar garde sa hauteur naturelle, la zone principale prend le reste.
+ * La page elle-même ne défile jamais : ce sont les panneaux qui défilent.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* repli pour les navigateurs sans dvh */
+  height: 100dvh; /* tient compte de la barre d'adresse sur mobile */
+}
+
+.app-main {
+  flex: 1;
+  min-height: 0; /* indispensable pour qu'un enfant flex puisse rétrécir et défiler */
+  overflow: auto; /* les pages "classiques" (Mes alertes…) défilent ici */
+}

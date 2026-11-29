@@ -1,7 +1,9 @@
-<aside class="aside">
-  <div class="panel-back">‹ Retour à la liste</div>
-  <h3 class="panel-title">Plage des Minimes</h3>
-  <div class="panel-addr">📍 Digue Richelieu, 17000 La Rochelle</div>
+<div class="spot-detail">
+  <button type="button" class="panel-back" (click)="back.emit()">‹ Retour à la liste</button>
+  <h3 class="panel-title">{{ zone().name }}</h3>
+  <div class="panel-addr">📍 {{ zone().address }}, {{ zone().postalCode }} {{ zone().city }}</div>
+
+  <!-- TODO : note, météo et alertes encore en données fixes -->
 
   <div class="panel-sec">
     <h4>Note de la zone</h4>
@@ -35,5 +37,5 @@
     </div>
   </div>
 
-  <button class="panel-cta">+ Créer une alerte ici</button>
-</aside>
+  <button type="button" class="panel-cta">+ Créer une alerte ici</button>
+</div>

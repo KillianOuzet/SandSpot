@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, input, output } from '@angular/core';
+import { Zone } from '../core/zone';
 
 @Component({
   imports: [],
@@ -6,4 +7,10 @@ import { Component } from '@angular/core';
   styleUrl: './spot-detail.css',
   templateUrl: './spot-detail.html',
 })
-export class SpotDetail {}
+export class SpotDetail {
+  // Zone sélectionnée sur la carte
+  zone = input.required<Zone>();
+
+  // Prévient le parent qu'on veut revenir à la liste des alertes
+  back = output<void>();
+}

@@ -14,13 +14,14 @@
   font-size: 20px;
   color: var(--primary-ink);
   white-space: nowrap;
+  text-decoration: none;
 }
 
-.brand .dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
+/* Emblème affiché en 32 px à partir de l'image 64 px : net sur les écrans haute définition */
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  flex: none;
 }
 
 .navlinks {
@@ -109,4 +110,30 @@
 
 .login-btn:hover {
   opacity: 0.9;
+}
+
+/* --- Mobile : on resserre la barre et on masque la recherche pour garder l'essentiel --- */
+@media (max-width: 767px) {
+  .topbar {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .brand {
+    font-size: 18px;
+  }
+
+  .navlinks {
+    gap: 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .search {
+    display: none;
+  }
+
+  .login-btn {
+    white-space: nowrap;
+  }
 }
