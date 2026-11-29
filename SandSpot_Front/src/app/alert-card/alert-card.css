@@ -85,3 +85,30 @@
 .btn-out.coral:hover {
   background: #fde4dd;
 }
+
+.btn-out:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn-out:disabled:hover {
+  background: var(--card);
+}
+
+/* Toute la carte mène au détail de l'alerte */
+.mycard {
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.mycard:hover,
+.mycard:focus-visible {
+  border-color: var(--primary);
+  outline: none;
+}
+
+.card-error {
+  margin-top: 5px;
+  font-size: 11.5px;
+  color: var(--coral);
+}

@@ -4,3 +4,8 @@
 <main class="app-main">
   <router-outlet></router-outlet>
 </main>
+
+<!-- Modale de création / modification d'alerte (une nouvelle instance à chaque ouverture) -->
+@if (alertEditor.state(); as editorState) {
+  <app-alert-form [config]="editorState"></app-alert-form>
+}

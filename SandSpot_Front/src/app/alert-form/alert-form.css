@@ -1,0 +1,330 @@
+/* Modale d'alerte : reprend la structure de la modale de connexion (auth.css) et la maquette */
+.modal-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.modal-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(74, 66, 55, 0.32);
+  cursor: pointer;
+}
+
+.modal-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 380px;
+  max-width: calc(100% - 24px);
+  max-height: 94%;
+  overflow: auto;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 50px rgba(74, 66, 55, 0.25);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--primary-ink);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* --- Champs --- */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group > label,
+.group-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--card);
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.form-input.disabled {
+  background: var(--wash);
+  color: var(--ink-soft);
+}
+
+.form-input.chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.form-input.chosen b {
+  font-weight: 500;
+}
+
+textarea.form-input {
+  resize: vertical;
+  min-height: 56px;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+}
+
+.form-row .form-group {
+  flex: 1;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 5px;
+}
+
+.hint.centered {
+  text-align: center;
+  margin-top: 0;
+}
+
+.locked-hint {
+  margin: -8px 0 14px;
+}
+
+.field-error {
+  font-size: 11px;
+  color: var(--coral);
+  font-weight: 500;
+}
+
+.api-error {
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  cursor: pointer;
+}
+
+/* --- Liste de terrains proposés --- */
+.dropdown {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.dropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.dropdown button:last-child {
+  border-bottom: none;
+}
+
+.dropdown button:hover {
+  background: var(--water);
+}
+
+.dropdown b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* --- Interrupteurs (matériel) --- */
+.toggle-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  background: var(--card);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.toggle-row > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.switch {
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: var(--wash);
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.switch i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(74, 66, 55, 0.2);
+  transition: left 0.2s;
+}
+
+.switch.on {
+  background: var(--primary);
+}
+
+.switch.on i {
+  left: 17px;
+}
+
+/* --- Niveau --- */
+.segmented {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.seg {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.seg.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* --- Nombre de places --- */
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stepper button {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--wash);
+  font-size: 15px;
+  color: var(--primary-ink);
+  cursor: pointer;
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stepper b {
+  min-width: 18px;
+  text-align: center;
+}
+
+/* --- Boutons d'action --- */
+.modal-cta {
+  width: 100%;
+  background: var(--coral);
+  color: #fff;
+  border: none;
+  padding: 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.modal-cta:hover:not([disabled]) {
+  background: #e05c3e;
+}
+
+.modal-cta:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.danger-link {
+  display: block;
+  width: 100%;
+  text-align: center;
+  background: none;
+  border: none;
+  color: var(--coral);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-top: 12px;
+  padding: 6px;
+  cursor: pointer;
+}

@@ -25,6 +25,6 @@
     </button>
   }
 
-  <!-- TODO : brancher sur la création d'alerte (modale) -->
-  <button type="button" class="overlay cta">+ Créer une alerte</button>
+  <!-- Création d'alerte : le lieu se choisit parmi les terrains, jamais prérempli avec le GPS -->
+  <button type="button" class="overlay cta" (click)="alertEditor.openCreate()">+ Créer une alerte</button>
 </div>

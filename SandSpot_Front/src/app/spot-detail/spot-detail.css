@@ -92,6 +92,40 @@
   background: var(--wash);
 }
 
+.alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.alert-card.full {
+  opacity: 0.6;
+}
+
+.alert-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.edit-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  cursor: pointer;
+}
+
+.empty {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
 .alert-title {
   font-size: 13.5px;
   font-weight: 600;
@@ -117,4 +151,15 @@
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
+}
+
+.alert-card.clickable {
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.alert-card.clickable:hover,
+.alert-card.clickable:focus-visible {
+  border-color: var(--primary);
+  outline: none;
 }

@@ -20,6 +20,7 @@ builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("De
 // Services métier de la couche Application
 builder.Services.AddScoped<MetierZone>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAlertService, AlertService>();
 
 // Vérifie les tokens entrants
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

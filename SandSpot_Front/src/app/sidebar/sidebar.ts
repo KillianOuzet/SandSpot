@@ -1,12 +1,14 @@
 import { Component, computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { SpotDetail } from '../spot-detail/spot-detail';
 import { Filters } from '../filters/filters';
 import { NetIcon } from '../net-icon/net-icon';
 import { MapStateService, RADIUS_OPTIONS } from '../core/map-state';
 import { filterAlerts } from '../core/alert-filters';
 import { coarsen } from '../core/location-privacy';
-import { MOCK_NEARBY_ALERTS } from '../core/mock-nearby-alerts';
-import { LEVELS } from '../core/models/nearby-alert.model';
+import { AlertService } from '../core/alert';
+import { AlertEditorService } from '../core/alert-editor';
+import { formatWhen } from '../core/alert-format';
 
 /**
  * Panneau flottant posé sur la carte, à deux modes :
@@ -21,13 +23,16 @@ import { LEVELS } from '../core/models/nearby-alert.model';
 })
 export class Sidebar {
   protected state = inject(MapStateService);
+  private alertService = inject(AlertService);
+  protected alertEditor = inject(AlertEditorService);
+  private router = inject(Router);
 
-  // TODO : remplacer par un appel à l'API (GET /api/alerts avec les mêmes critères)
+  // Alertes des 7 prochains jours (GET /api/alerts, chargées par AlertService), filtrées ici
   protected readonly alerts = computed(() => {
-    // Ces critères seront envoyés au serveur : la position y est donc arrondie (≈ 1 km)
+    // La position est arrondie (≈ 1 km), comme si ces critères partaient au serveur
     const ref = this.state.reference();
     const point = coarsen(ref.lat, ref.lng);
-    return filterAlerts(MOCK_NEARBY_ALERTS, {
+    return filterAlerts(this.alertService.upcoming(), {
       lat: point.lat,
       lng: point.lng,
       radiusKm: this.state.radiusKm(),
@@ -45,23 +50,13 @@ export class Sidebar {
     () => RADIUS_OPTIONS.find((r) => r > this.state.radiusKm()) ?? null,
   );
 
-  protected formatWhen(date: Date): string {
-    const today = new Date();
-    const tomorrow = new Date();
-    tomorrow.setDate(today.getDate() + 1);
-    const hour = `${date.getHours()}h${date.getMinutes() ? String(date.getMinutes()).padStart(2, '0') : ''}`;
+  protected readonly formatWhen = formatWhen;
 
-    if (date.toDateString() === today.toDateString()) return `Aujourd'hui, ${hour}`;
-    if (date.toDateString() === tomorrow.toDateString()) return `Demain, ${hour}`;
-    const day = date.toLocaleDateString('fr-FR', { weekday: 'long' });
-    return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${hour}`;
+  protected openDetail(id: number) {
+    this.router.navigate(['/alertes', id]);
   }
 
   protected formatDistance(km: number): string {
     return `${km.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km`;
-  }
-
-  protected levelName(id: number): string {
-    return LEVELS.find((l) => l.id === id)?.name ?? '';
   }
 }

@@ -72,7 +72,7 @@ export class Auth {
       // Logique d'INSCRIPTION
       this.authService.register(username!, email!, password!).subscribe({
         next: () => this.closeModal.emit(),
-        error: (err) => this.errorMessage.set(err.error?.Error || "Erreur lors de l'inscription."),
+        error: (err) => this.errorMessage.set(err.error?.error || "Erreur lors de l'inscription."),
       });
     }
   }

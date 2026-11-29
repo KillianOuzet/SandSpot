@@ -49,7 +49,16 @@
         }
 
         @for (a of alerts(); track a.id) {
-          <article class="alert-card" [class.full]="a.players >= a.maxPlayers">
+          <!-- Toute la carte mène au détail de l'alerte (joueurs, rejoindre, chat) -->
+          <article
+            class="alert-card clickable"
+            [class.full]="a.players >= a.maxPlayers"
+            role="link"
+            tabindex="0"
+            [attr.aria-label]="'Voir l\'alerte ' + a.zoneName"
+            (click)="openDetail(a.id)"
+            (keydown.enter)="openDetail(a.id)"
+          >
             <div class="alert-top">
               <p class="alert-title">{{ a.zoneName }}</p>
               <span class="alert-dist">{{ formatDistance(a.distanceKm) }}</span>
@@ -63,7 +72,12 @@
               <span class="tag" [class.off]="!a.net">
                 <app-net-icon></app-net-icon> {{ a.net ? 'Filet' : 'Pas de filet' }}
               </span>
-              <span class="tag level">{{ levelName(a.levelId) }}</span>
+              <span class="tag level">{{ a.levelName }}</span>
+              @if (a.canEdit) {
+                <button type="button" class="link-btn edit" (click)="$event.stopPropagation(); alertEditor.openEdit(a)">
+                  Modifier
+                </button>
+              }
             </div>
           </article>
         } @empty {
