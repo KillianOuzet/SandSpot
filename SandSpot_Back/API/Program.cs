@@ -13,12 +13,16 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Implémentations techniques (EF Core + PostGIS, repositories, JWT, BCrypt),
+// Cache en mémoire, utilisé pour ne pas rappeler Open-Meteo à chaque consultation d'un terrain
+builder.Services.AddMemoryCache();
+
+// Implémentations techniques (EF Core + PostGIS, repositories, JWT, BCrypt, Open-Meteo),
 // enregistrées dans Infrastructure et partagées avec le projet Importer
 builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("DefaultConnection"));
 
 // Services métier de la couche Application
 builder.Services.AddScoped<MetierZone>();
+builder.Services.AddScoped<MetierWeather>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 // Vérifie les tokens entrants

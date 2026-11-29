@@ -2,6 +2,7 @@ using Application.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Application.DTOs;
 using Application.Services;
+using Application.Exceptions;
 
 namespace API.Controllers;
 
@@ -10,10 +11,12 @@ namespace API.Controllers;
 public class ZonesController : ControllerBase
 {
     private readonly MetierZone _metierZone;
+    private readonly MetierWeather _metierWeather;
 
-    public ZonesController(MetierZone metierZone)
+    public ZonesController(MetierZone metierZone, MetierWeather metierWeather)
     {
         _metierZone = metierZone;
+        _metierWeather = metierWeather;
     }
     
     public async Task<ActionResult<List<ZoneDto>>> GetAllZones(
@@ -41,5 +44,32 @@ public class ZonesController : ControllerBase
 
         var zones = await _metierZone.GetZonesNearbyAsync(latitude, longitude, radiusInKm);
         return Ok(zones);
+    }
+
+    /// <summary>
+    /// Aperçu météo de la journée (heure par heure) sur un terrain, via Open-Meteo.
+    /// Ex: GET /api/zones/42/weather
+    /// Route publique : la météo fait partie de ce qu'un visiteur peut consulter.
+    /// </summary>
+    [HttpGet("{id:int}/weather")]
+    // Le navigateur peut réutiliser la réponse 15 min sans rappeler l'API
+    [ResponseCache(Duration = 900, Location = ResponseCacheLocation.Any)]
+    public async Task<ActionResult<WeatherForecastDto>> GetZoneWeather(int id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var forecast = await _metierWeather.GetTodayForecastAsync(id, cancellationToken);
+            if (forecast == null)
+            {
+                return NotFound($"Aucun terrain avec l'identifiant {id}.");
+            }
+
+            return Ok(forecast);
+        }
+        catch (WeatherUnavailableException ex)
+        {
+            // 503 : le front affiche « météo indisponible » sans casser la fiche du terrain
+            return Problem(ex.Message, statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
     }
 }
