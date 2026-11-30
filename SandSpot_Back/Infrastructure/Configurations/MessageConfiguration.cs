@@ -17,6 +17,9 @@ public class MessageConfiguration : IEntityTypeConfiguration<Message>
         builder.Property(m => m.SenderId).HasColumnName("sender_id").IsRequired();
         builder.Property(m => m.AlertId).HasColumnName("alert_id").IsRequired();
 
+        // Lecture des derniers messages d'une alerte (idx_message_alert de create.sql)
+        builder.HasIndex(m => new { m.AlertId, m.Id });
+
         builder.HasOne(m => m.Sender)
             .WithMany(u => u.Messages)
             .HasForeignKey(m => m.SenderId)

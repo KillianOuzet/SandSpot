@@ -35,20 +35,8 @@
           <p class="detail-desc">{{ a.description }}</p>
         }
 
-        <!-- TODO (ticket « Chat temps réel ») : messages via SignalR, un groupe par alerte -->
-        <div class="chat-box">
-          <p class="chat-placeholder">
-            @if (a.hasJoined) {
-              Le chat de l'alerte arrive bientôt : tu pourras y échanger avec les autres joueurs.
-            } @else {
-              Rejoins l'alerte pour discuter avec les joueurs inscrits.
-            }
-          </p>
-          <div class="chat-input">
-            <span>Écrire un message…</span>
-            <span class="chat-send">➤</span>
-          </div>
-        </div>
+        <!-- Chat temps réel (SignalR), réservé aux joueurs inscrits -->
+        <app-alert-chat [alertId]="a.id" [member]="a.hasJoined"></app-alert-chat>
       </section>
 
       <aside class="detail-side">

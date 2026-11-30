@@ -1,5 +1,4 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
+using API.Security;
 using Application.DTOs;
 using Application.Exceptions;
 using Microsoft.AspNetCore.Mvc;
@@ -12,17 +11,8 @@ namespace API.Controllers;
 /// </summary>
 public abstract class ApiControllerBase : ControllerBase
 {
-    /// <summary>
-    /// Lit l'utilisateur dans le JWT. Renvoie null pour un visiteur non connecté.
-    /// Le claim « sub » est renommé en NameIdentifier par le middleware JWT : on accepte les deux.
-    /// </summary>
-    protected Requester? GetRequester()
-    {
-        var id = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub);
-        if (!int.TryParse(id, out var userId)) return null;
-
-        return new Requester(userId, User.IsInRole("Admin"));
-    }
+    /// <summary>Utilisateur lu dans le JWT, ou null pour un visiteur non connecté.</summary>
+    protected Requester? GetRequester() => User.ToRequester();
 
     protected Task<IActionResult> HandleAuthenticated(Func<Requester, Task<IActionResult>> action)
     {
