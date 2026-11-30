@@ -4,6 +4,7 @@ import { AlertEditorService, AlertEditorState } from '../core/alert-editor';
 import { AlertService } from '../core/alert';
 import { Zone, ZoneService } from '../core/zone';
 import { toIsoDay } from '../core/alert-filters';
+import { searchZones } from '../core/zone-search';
 import { NetIcon } from '../net-icon/net-icon';
 import {
   ALL_LEVELS_ID,
@@ -81,12 +82,7 @@ export class AlertForm implements OnInit {
 
   /** Recherche parmi les terrains déjà chargés pour la carte : aucun appel réseau supplémentaire. */
   protected readonly zoneResults = computed(() => {
-    const q = normalize(this.zoneQuery().trim());
-    if (q.length < 2) return [];
-    return this.zoneService
-      .zones()
-      .filter((z) => normalize(`${z.name} ${z.city}`).includes(q))
-      .slice(0, 5);
+    return searchZones(this.zoneService.zones(), this.zoneQuery(), 5);
   });
 
   /** Minimum de places : le nombre de joueurs déjà inscrits (au moins 2). */
@@ -210,9 +206,4 @@ function addDays(date: Date, days: number): Date {
   const d = new Date(date);
   d.setDate(d.getDate() + days);
   return d;
-}
-
-/** Recherche insensible à la casse et aux accents (« chatelaillon » trouve « Châtelaillon »). */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
