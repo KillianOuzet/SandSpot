@@ -80,6 +80,9 @@ CREATE TABLE message (
     CONSTRAINT fk_message_alert FOREIGN KEY (alert_id) REFERENCES alert(id) ON DELETE CASCADE
 );
 
+-- Lecture des derniers messages du chat d'une alerte
+CREATE INDEX idx_message_alert ON message (alert_id, id);
+
 -- 8. Table REVIEW (avis d'un utilisateur sur un terrain, jamais sur une alerte)
 CREATE TABLE review (
     id SERIAL PRIMARY KEY,

@@ -1,3 +1,4 @@
+using API.Hubs;
 using Infrastructure;
 using Application.Interfaces;
 using Application.Services;
@@ -26,6 +27,10 @@ builder.Services.AddScoped<MetierWeather>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+builder.Services.AddScoped<IChatService, ChatService>();
+
+// Chat temps réel des alertes
+builder.Services.AddSignalR();
 
 // Vérifie les tokens entrants
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -43,6 +48,19 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Secret"] 
                                        ?? throw new InvalidOperationException("Secret manquant.")))
         };
+
+        // Un navigateur ne peut pas ajouter d'en-tête Authorization à une connexion WebSocket :
+        // le client SignalR envoie le JWT dans le paramètre access_token, accepté seulement pour le hub.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(ChatHub.Path))
+                    context.Token = token;
+                return Task.CompletedTask;
+            },
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -54,7 +72,8 @@ builder.Services.AddCors(options =>
     {
         b.WithOrigins("http://localhost:4200") // L'URL du front
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials(); // requis par SignalR (négociation de la connexion)
     });
 });
 
@@ -79,5 +98,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<ChatHub>(ChatHub.Path);
 
 app.Run();
