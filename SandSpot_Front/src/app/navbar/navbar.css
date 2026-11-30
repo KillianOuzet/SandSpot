@@ -82,7 +82,14 @@
   border: 2px solid var(--card);
 }
 
+.account {
+  position: relative;
+}
+
 .avatar {
+  border: none;
+  padding: 0;
+  font-family: inherit;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -94,6 +101,60 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* Menu du compte, ancré sous l'avatar */
+.account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1100; /* au-dessus de la carte Leaflet */
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 30px rgba(74, 66, 55, 0.18);
+}
+
+.account-name {
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu a,
+.account-menu button {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-menu a:hover,
+.account-menu button:hover {
+  background: var(--wash);
+}
+
+.account-menu .danger {
+  color: var(--coral);
+  font-weight: 600;
 }
 
 .login-btn {

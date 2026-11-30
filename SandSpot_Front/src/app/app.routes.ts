@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth.guard';
 
 /*
  * Chargement à la demande (lazy loading) : chaque page est un fichier JavaScript séparé,
@@ -21,6 +22,13 @@ export const routes: Routes = [
   {
     path: 'alertes/:id',
     loadComponent: () => import('./alert-detail/alert-detail').then((m) => m.AlertDetail),
+  },
+
+  // Le profil de l'utilisateur connecté (réservé aux inscrits)
+  {
+    path: 'profil',
+    canActivate: [authGuard],
+    loadComponent: () => import('./profile/profile').then((m) => m.Profile),
   },
 
   // Règle de sécurité : si l'utilisateur tape n'importe quoi dans l'URL, on le ramène à l'accueil

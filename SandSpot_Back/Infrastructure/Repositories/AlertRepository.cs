@@ -38,7 +38,7 @@ public class AlertRepository : IAlertRepository
         Longitude = a.Zone.Location.X,
         LevelId = a.LevelId,
         LevelName = a.Level.Name,
-        CreatorUsername = a.Creator.Username,
+        CreatorUsername = a.Creator != null ? a.Creator.Username : null,
         Players = a.Participants.Count,
         IsCreator = viewerId != null && a.CreatorId == viewerId,
         HasJoined = viewerId != null && a.Participants.Any(p => p.UserId == viewerId),
@@ -123,6 +123,18 @@ public class AlertRepository : IAlertRepository
     public void AddJoin(Join join) => _context.Joins.Add(join);
 
     public void RemoveJoin(Join join) => _context.Joins.Remove(join);
+
+    public async Task<int> DeleteUpcomingWithoutOtherPlayersAsync(int creatorId, DateTime nowUtc,
+        CancellationToken cancellationToken = default)
+    {
+        // Un seul DELETE … WHERE NOT EXISTS côté SQL, sans charger les alertes en mémoire.
+        // L'inscription de l'organisateur et les messages suivent par ON DELETE CASCADE.
+        return await _context.Alerts
+            .Where(a => a.CreatorId == creatorId
+                        && a.DateTime > nowUtc
+                        && !a.Participants.Any(p => p.UserId != creatorId))
+            .ExecuteDeleteAsync(cancellationToken);
+    }
 
     public async Task<ITransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
