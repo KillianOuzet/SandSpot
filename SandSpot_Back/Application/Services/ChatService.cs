@@ -32,6 +32,26 @@ public class ChatService : IChatService
         return await _messageRepository.GetLatestAsync(alertId, requester.UserId, PageSize, beforeId, cancellationToken);
     }
 
+    public async Task<List<UnreadAlertDto>> GetUnreadAsync(Requester requester,
+        CancellationToken cancellationToken = default)
+    {
+        return await _messageRepository.GetUnreadAsync(requester.UserId, cancellationToken);
+    }
+
+    public async Task MarkReadAsync(int alertId, Requester requester, CancellationToken cancellationToken = default)
+    {
+        var join = await _messageRepository.GetJoinAsync(alertId, requester.UserId, cancellationToken)
+                   ?? throw new ForbiddenException("Rejoins l'alerte pour accéder à son chat.");
+
+        // Le repère est fixé par le serveur (dernier message en base), pas par le front :
+        // on ne peut pas marquer comme lu un message qui n'existe pas encore
+        var lastMessageId = await _messageRepository.GetLastMessageIdAsync(alertId, cancellationToken);
+        if (lastMessageId == null || lastMessageId <= join.LastReadMessageId) return;
+
+        join.LastReadMessageId = lastMessageId;
+        await _messageRepository.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task EnsureMemberAsync(int alertId, Requester requester, CancellationToken cancellationToken = default)
     {
         await GetMembersAsync(alertId, requester, cancellationToken);

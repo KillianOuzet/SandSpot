@@ -15,6 +15,7 @@ public class JoinConfiguration : IEntityTypeConfiguration<Join>
 
         builder.Property(j => j.UserId).HasColumnName("user_id");
         builder.Property(j => j.AlertId).HasColumnName("alert_id");
+        builder.Property(j => j.LastReadMessageId).HasColumnName("last_read_message_id");
 
         builder.HasOne(j => j.User)
             .WithMany(u => u.JoinedAlerts)

@@ -136,7 +136,10 @@ public class AlertService : IAlertService
             if (players >= alert.MaxPlayers)
                 throw new BusinessRuleException("Cette alerte est complète.");
 
-            _alertRepository.AddJoin(new Join { AlertId = id, UserId = requester.UserId });
+            // Le nouveau joueur voit tout l'historique dans le chat, mais il n'est pas
+            // « notifié » des messages écrits avant son arrivée
+            var lastMessageId = await _alertRepository.GetLastMessageIdAsync(id, cancellationToken);
+            _alertRepository.AddJoin(new Join { AlertId = id, UserId = requester.UserId, LastReadMessageId = lastMessageId });
             await _alertRepository.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }

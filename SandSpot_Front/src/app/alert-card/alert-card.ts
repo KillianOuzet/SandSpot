@@ -5,6 +5,7 @@ import { Alert } from '../core/models/alert.model';
 import { AlertService } from '../core/alert';
 import { AlertEditorService } from '../core/alert-editor';
 import { formatWhen } from '../core/alert-format';
+import { UnreadService } from '../core/unread';
 
 type AlertStatus = 'upcoming' | 'full' | 'done';
 
@@ -25,6 +26,7 @@ export class AlertCard {
   private router = inject(Router);
   private alertService = inject(AlertService);
   protected alertEditor = inject(AlertEditorService);
+  private unread = inject(UnreadService);
 
   alert = input.required<Alert>();
 
@@ -39,6 +41,9 @@ export class AlertCard {
 
   protected readonly statusLabel = computed(() => STATUS_LABELS[this.status()]);
   protected readonly when = computed(() => formatWhen(this.alert().dateTime));
+
+  /** Messages non lus dans le chat de cette alerte (0 si aucun). */
+  protected readonly unreadCount = computed(() => this.unread.countFor(this.alert().id));
 
   protected openDetail() {
     this.router.navigate(['/alertes', this.alert().id]);
