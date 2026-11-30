@@ -14,6 +14,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../core/auth';
 import { ChatService } from '../core/chat';
+import { UnreadService } from '../core/unread';
 import { formatHour } from '../core/alert-format';
 import { ChatMessage, HISTORY_PAGE_SIZE, MESSAGE_MAX_LENGTH } from '../core/models/message.model';
 
@@ -33,6 +34,7 @@ type ChatRow =
 })
 export class AlertChat {
   private chat = inject(ChatService);
+  private unread = inject(UnreadService);
   protected auth = inject(AuthService);
 
   alertId = input.required<number>();
@@ -82,6 +84,7 @@ export class AlertChat {
 
   private live: Subscription | null = null;
   private connected = false;
+  private openedAlertId: number | null = null;
 
   constructor() {
     // Le chat s'ouvre quand on est inscrit à l'alerte, se ferme quand on la quitte
@@ -107,6 +110,10 @@ export class AlertChat {
     });
     this.live.add(this.chat.reconnected.subscribe(() => this.loadLatest(alertId)));
 
+    // Chat affiché : ses messages sont lus (pastilles et cloche remises à zéro)
+    this.openedAlertId = alertId;
+    this.unread.openChat(alertId);
+
     this.connected = true;
     this.chat
       .acquire()
@@ -117,6 +124,10 @@ export class AlertChat {
   }
 
   private close() {
+    if (this.openedAlertId !== null) {
+      this.unread.closeChat(this.openedAlertId);
+      this.openedAlertId = null;
+    }
     this.live?.unsubscribe();
     this.live = null;
     if (this.connected) {

@@ -11,30 +11,79 @@
       Carte
     </span>
 
-    <span routerLink="/mes-alertes" routerLinkActive="active"> Mes alertes </span>
+    <span routerLink="/mes-alertes" routerLinkActive="active" class="navlink-mine">
+      Mes alertes
+      @if (unread.total() > 0) {
+        <span class="dot" aria-label="Messages non lus"></span>
+      }
+    </span>
   </div>
 
   <div class="search">🔍 Ville, adresse...</div>
 
   <div class="topbar-right">
     @if (authService.isLoggedIn()) {
-      <div class="bell">🔔<span class="ping"></span></div>
+      <!-- Cloche : alertes où il y a des messages non lus -->
+      <div class="notif">
+        <button
+          type="button"
+          class="bell"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="openMenu() === 'bell'"
+          [attr.aria-label]="
+            unread.total() > 0
+              ? unread.total() + ' message(s) non lu(s)'
+              : 'Notifications : aucun message non lu'
+          "
+          (click)="toggleMenu('bell')"
+        >
+          🔔
+          @if (unread.total() > 0) {
+            <span class="ping"></span>
+          }
+        </button>
+
+        @if (openMenu() === 'bell') {
+          <div class="nav-menu notif-menu" role="menu">
+            <div class="menu-title">Notifications</div>
+            @for (a of unread.alerts(); track a.alertId) {
+              <button
+                type="button"
+                role="menuitem"
+                class="notif-item"
+                (click)="openAlert(a.alertId)"
+              >
+                <span class="notif-dot" aria-hidden="true"></span>
+                <span class="notif-text">
+                  <span class="notif-zone">{{ a.zoneName }}</span>
+                  <span class="notif-meta">
+                    {{ formatWhen(a.alertDateTime) }} · {{ a.unreadCount }}
+                    {{ a.unreadCount > 1 ? 'nouveaux messages' : 'nouveau message' }}
+                  </span>
+                </span>
+              </button>
+            } @empty {
+              <div class="notif-empty">Aucun nouveau message.</div>
+            }
+          </div>
+        }
+      </div>
       <!-- Menu du compte : s'ouvre au clic sur l'avatar -->
       <div class="account">
         <button
           type="button"
           class="avatar"
           aria-haspopup="menu"
-          [attr.aria-expanded]="menuOpen()"
+          [attr.aria-expanded]="openMenu() === 'account'"
           [attr.aria-label]="'Menu du compte de ' + (authService.username() ?? '')"
-          (click)="toggleMenu()"
+          (click)="toggleMenu('account')"
         >
           {{ authService.initials() }}
         </button>
 
-        @if (menuOpen()) {
-          <div class="account-menu" role="menu">
-            <div class="account-name">{{ authService.username() }}</div>
+        @if (openMenu() === 'account') {
+          <div class="nav-menu" role="menu">
+            <div class="menu-title">{{ authService.username() }}</div>
             <a role="menuitem" routerLink="/profil" (click)="closeMenu()">Profil</a>
             <button type="button" role="menuitem" class="danger" (click)="logout()">
               Se déconnecter

@@ -11,6 +11,11 @@
     <h4>
       {{ alert().zoneName }}
       <span class="status" [class]="status()">{{ statusLabel() }}</span>
+      @if (unreadCount() > 0) {
+        <span class="unread">
+          {{ unreadCount() }} {{ unreadCount() > 1 ? 'nouveaux messages' : 'nouveau message' }}
+        </span>
+      }
     </h4>
     <div class="mycard-meta">
       <span>{{ when() }}</span>

@@ -115,6 +115,14 @@ public class AlertRepository : IAlertRepository
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<int?> GetLastMessageIdAsync(int alertId, CancellationToken cancellationToken = default)
+    {
+        // MAX(id) sur l'index idx_message_alert (alert_id, id) : lecture directe, sans parcourir le chat
+        return await _context.Messages
+            .Where(m => m.AlertId == alertId)
+            .MaxAsync(m => (int?)m.Id, cancellationToken);
+    }
+
     public async Task<Join?> GetJoinAsync(int alertId, int userId, CancellationToken cancellationToken = default)
     {
         return await _context.Joins.FirstOrDefaultAsync(j => j.AlertId == alertId && j.UserId == userId, cancellationToken);

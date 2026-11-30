@@ -19,10 +19,12 @@ export type ChatStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnec
  *
  * - L'historique se charge par une requête HTTP classique, les nouveaux messages arrivent
  *   ensuite par le WebSocket : le navigateur n'interroge jamais le serveur en boucle.
- * - Une seule connexion pour tout l'onglet, ouverte seulement quand un chat est affiché
- *   et fermée quand on le quitte (pas de socket ouvert pour rien).
- * - Ce service n'est utilisé que par la page de détail d'une alerte : la bibliothèque SignalR
- *   est donc dans le fichier de cette page, pas dans le premier chargement du site.
+ * - Une seule connexion pour tout l'onglet, ouverte tant qu'un utilisateur est connecté :
+ *   UnreadService la garde ouverte pour mettre à jour les pastilles « non lu » en direct
+ *   (une connexion au repos ne coûte presque rien, contrairement à des requêtes en boucle).
+ *   Elle est fermée à la déconnexion.
+ * - La bibliothèque SignalR n'est pas dans le premier chargement du site : ce service est
+ *   importé à la demande (page de détail, ou UnreadService pour un utilisateur connecté).
  */
 @Injectable({
   providedIn: 'root',

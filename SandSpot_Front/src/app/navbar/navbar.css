@@ -37,6 +37,21 @@
   color: var(--primary-ink);
 }
 
+/* Point rouge sur « Mes alertes » : des messages non lus dans une alerte rejointe */
+.navlink-mine {
+  position: relative;
+}
+
+.navlink-mine .dot {
+  position: absolute;
+  top: -2px;
+  right: -9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
 .search {
   flex: 1;
   max-width: 280px;
@@ -58,8 +73,14 @@
   gap: 16px;
 }
 
+.notif {
+  position: relative;
+}
+
 .bell {
   position: relative;
+  border: none;
+  padding: 0;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -103,8 +124,8 @@
   cursor: pointer;
 }
 
-/* Menu du compte, ancré sous l'avatar */
-.account-menu {
+/* Menus de la barre (cloche, compte), ancrés sous leur bouton */
+.nav-menu {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
@@ -119,7 +140,7 @@
   box-shadow: 0 10px 30px rgba(74, 66, 55, 0.18);
 }
 
-.account-name {
+.menu-title {
   padding: 8px 10px 10px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--line);
@@ -131,8 +152,8 @@
   white-space: nowrap;
 }
 
-.account-menu a,
-.account-menu button {
+.nav-menu a,
+.nav-menu button {
   display: block;
   width: 100%;
   padding: 9px 10px;
@@ -147,14 +168,61 @@
   cursor: pointer;
 }
 
-.account-menu a:hover,
-.account-menu button:hover {
+.nav-menu a:hover,
+.nav-menu button:hover {
   background: var(--wash);
 }
 
-.account-menu .danger {
+.nav-menu .danger {
   color: var(--coral);
   font-weight: 600;
+}
+
+/* Liste des notifications */
+.notif-menu {
+  width: 280px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.nav-menu .notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.notif-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+.notif-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notif-zone {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notif-meta {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.notif-empty {
+  padding: 10px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
 }
 
 .login-btn {
@@ -192,6 +260,15 @@
 
   .search {
     display: none;
+  }
+
+  /* Le menu de la cloche ne déborde pas de l'écran sur un téléphone */
+  .notif-menu {
+    position: fixed;
+    top: 56px;
+    left: 12px;
+    right: 12px;
+    width: auto;
   }
 
   .login-btn {

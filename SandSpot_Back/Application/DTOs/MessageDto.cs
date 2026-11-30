@@ -24,3 +24,17 @@ public class MessageDto
 
 /// <summary>Message envoyé et liste des membres à prévenir (id utilisateur).</summary>
 public record SentMessage(MessageDto Message, List<int> MemberIds);
+
+
+/// <summary>
+/// Alerte où l'utilisateur a des messages non lus (cloche de la navbar).
+/// Seulement des informations publiques de l'alerte : terrain, date, nombre de messages.
+/// </summary>
+public class UnreadAlertDto
+{
+    public int AlertId { get; set; }
+    public string ZoneName { get; set; } = string.Empty;
+    public DateTime AlertDateTime { get; set; } // UTC
+    public int UnreadCount { get; set; }
+    public DateTime LastMessageAt { get; set; } // UTC, pour trier du plus récent au plus ancien
+}

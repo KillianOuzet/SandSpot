@@ -66,6 +66,43 @@ public class MessageRepository : IMessageRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<List<UnreadAlertDto>> GetUnreadAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        // Une seule requête : les inscriptions du joueur (clé primaire user_id, alert_id), puis pour
+        // chacune un COUNT et un MAX sur les messages plus récents que son repère
+        // (index idx_message_alert). Aucun message n'est chargé en mémoire.
+        return await _context.Joins.AsNoTracking()
+            .Where(j => j.UserId == userId)
+            .Select(j => new
+            {
+                Join = j,
+                Unread = j.Alert.Messages.Where(m => m.Id > (j.LastReadMessageId ?? 0) && m.SenderId != userId),
+            })
+            .Where(x => x.Unread.Any())
+            .Select(x => new UnreadAlertDto
+            {
+                AlertId = x.Join.AlertId,
+                ZoneName = x.Join.Alert.Zone.Name,
+                AlertDateTime = x.Join.Alert.DateTime,
+                UnreadCount = x.Unread.Count(),
+                LastMessageAt = x.Unread.Max(m => m.SentAt),
+            })
+            .OrderByDescending(u => u.LastMessageAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Join?> GetJoinAsync(int alertId, int userId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Joins.FirstOrDefaultAsync(j => j.AlertId == alertId && j.UserId == userId, cancellationToken);
+    }
+
+    public async Task<int?> GetLastMessageIdAsync(int alertId, CancellationToken cancellationToken = default)
+    {
+        return await _context.Messages
+            .Where(m => m.AlertId == alertId)
+            .MaxAsync(m => (int?)m.Id, cancellationToken);
+    }
+
     public void Add(Message message) => _context.Messages.Add(message);
 
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
