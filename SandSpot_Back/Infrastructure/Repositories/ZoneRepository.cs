@@ -16,6 +16,13 @@ public class ZoneRepository : IZoneRepository
         _context = context;
     }
     
+    // Distances (cf. adr/0006-calcul-des-distances.md) : la colonne est en geometry (degrés),
+    // mais EF.Functions.Distance / IsWithinDistance avec useSpheroid = true sont traduits en
+    // ST_Distance / ST_DWithin sur le type geography. PostGIS mesure alors sur l'ellipsoïde WGS 84
+    // et renvoie des mètres, justes à toutes les latitudes (métropole comme outre-mer).
+    // L'ancien calcul (degrés × 111,32) surestimait les distances est-ouest d'environ 40 % en France.
+    // L'index idx_zone_location_geography (create.sql) sert ces recherches.
+
     public async Task<List<ZoneDto>> GetAll(Point? point = null)
     {
         IQueryable<ZoneDto> query;
@@ -31,8 +38,8 @@ public class ZoneRepository : IZoneRepository
                 Address = z.Address,
                 City = z.City,
                 PostalCode = z.PostalCode,
-                // Math.Round et z.Location.Distance sont traduits en SQL par EF Core !
-                DistanceInKm = Math.Round(z.Location.Distance(point) * 111.32, 2)
+                // Math.Round et EF.Functions.Distance sont traduits en SQL par EF Core
+                DistanceInKm = Math.Round(EF.Functions.Distance(z.Location, point, true) / 1000, 2)
             });
         }
         else
@@ -53,34 +60,34 @@ public class ZoneRepository : IZoneRepository
         return await query.ToListAsync();
     }
 
-    public async Task<List<ZoneDto>> GetNearbyZones(Point point, double distance, CancellationToken cancellationToken = default)
+    public async Task<List<ZoneDto>> GetNearbyZones(Point point, double radiusInMeters,
+        CancellationToken cancellationToken = default)
     {
-        var rawZones = await _context.Zones 
-            .Where(z => z.Location.IsWithinDistance(point, distance))
+        // Filtre et tri faits par PostGIS sur la distance brute (en mètres). L'arrondi se fait
+        // ensuite en C# : PostgreSQL n'a pas de round(double precision, int).
+        var rawZones = await _context.Zones
+            .Where(z => EF.Functions.IsWithinDistance(z.Location, point, radiusInMeters, true))
             .Select(z => new
             {
-                z.Id,
-                z.Name,
-                z.Location,
-                z.Address,
-                z.City,
-                z.PostalCode,
-                RawDistanceInKm = z.Location.Distance(point) * 111.32
+                Zone = new ZoneDto
+                {
+                    Id = z.Id,
+                    Name = z.Name,
+                    Latitude = z.Location.Y,
+                    Longitude = z.Location.X,
+                    Address = z.Address,
+                    City = z.City,
+                    PostalCode = z.PostalCode,
+                },
+                DistanceInMeters = EF.Functions.Distance(z.Location, point, true),
             })
-            .OrderBy(z => z.RawDistanceInKm)
+            .OrderBy(z => z.DistanceInMeters)
             .ToListAsync(cancellationToken);
 
-        return rawZones.Select(z => new ZoneDto
-        {
-            Id = z.Id,
-            Name = z.Name,
-            Latitude = z.Location.Y,
-            Longitude = z.Location.X,
-            Address = z.Address,
-            City = z.City,
-            PostalCode = z.PostalCode,
-            DistanceInKm = Math.Round(z.RawDistanceInKm, 2)
-        }).ToList();
+        foreach (var z in rawZones)
+            z.Zone.DistanceInKm = Math.Round(z.DistanceInMeters / 1000, 2);
+
+        return rawZones.Select(z => z.Zone).ToList();
     }
 
     public async Task<Point?> GetLocationAsync(int zoneId, CancellationToken cancellationToken = default)

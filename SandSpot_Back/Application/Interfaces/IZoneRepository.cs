@@ -10,13 +10,10 @@ public interface IZoneRepository
     Task<List<ZoneDto>> GetAll(Point? point = null);
     
     /// <summary>
-    /// Renvoie les zones de la base de données qui sont dans le périmètre donné
+    /// Renvoie les terrains situés à moins de <paramref name="radiusInMeters"/> du point,
+    /// du plus proche au plus éloigné. Distance mesurée sur l'ellipsoïde WGS 84 (en mètres).
     /// </summary>
-    /// <param name="point"></param>
-    /// <param name="distance"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
-    Task<List<ZoneDto>> GetNearbyZones(Point point,double distance,CancellationToken cancellationToken = default);
+    Task<List<ZoneDto>> GetNearbyZones(Point point, double radiusInMeters, CancellationToken cancellationToken = default);
     
     /// <summary>
     /// Renvoie la position d'un terrain, ou null si le terrain n'existe pas

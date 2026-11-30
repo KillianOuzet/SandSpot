@@ -38,6 +38,9 @@ CREATE TABLE zone (
 );
 
 CREATE INDEX idx_zone_location ON zone USING GIST (location);
+-- Recherche par rayon et distances en mètres (ST_DWithin / ST_Distance sur geography) :
+-- PostGIS ne peut utiliser un index que s'il porte sur la même expression (location::geography)
+CREATE INDEX idx_zone_location_geography ON zone USING GIST ((location::geography));
 
 -- 4. Table LEVEL (Ex: Débutant, Intermédiaire, Avancé)
 CREATE TABLE level (
