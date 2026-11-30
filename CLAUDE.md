@@ -105,7 +105,7 @@ Le front appelle l'API sur `https://localhost:7285` (URL en dur dans les service
 
 ## Décisions et pistes déjà actées
 
-- Le **chat** des alertes sera **en temps réel**. La piste retenue est SignalR, avec un groupe par alerte, pour éviter d'interroger le serveur en boucle.
+- Le **chat** des alertes est **en temps réel** avec SignalR (`API/Hubs/ChatHub.cs`, route `/hubs/chat`), pour éviter d'interroger le serveur en boucle. À chaque message, les destinataires sont relus dans la table `join` (au lieu d'un groupe SignalR gardé en mémoire) : un joueur qui quitte l'alerte ne reçoit plus rien. L'historique passe par `GET /api/alerts/{id}/messages` (pages de 50).
 - Les avis portent sur les terrains : ils enrichissent la donnée Open Data avec de l'information venant des utilisateurs.
 - PostGIS est utilisé pour la recherche de terrains à proximité.
 

@@ -1,0 +1,89 @@
+<div class="chat-box">
+  @if (!member()) {
+    <!-- Chat fermé : réservé aux joueurs inscrits -->
+    <p class="chat-placeholder">
+      🔒
+      @if (auth.isLoggedIn()) {
+        Rejoins l'alerte pour discuter avec les joueurs inscrits.
+      } @else {
+        Connecte-toi et rejoins l'alerte pour discuter avec les joueurs inscrits.
+      }
+    </p>
+  } @else {
+    <div class="chat-head">
+      <span class="chat-title">Chat de l'alerte</span>
+      <span class="chat-status" [class]="status()">
+        @switch (status()) {
+          @case ('connected') {
+            En direct
+          }
+          @case ('reconnecting') {
+            Reconnexion…
+          }
+          @case ('connecting') {
+            Connexion…
+          }
+          @default {
+            Hors ligne
+          }
+        }
+      </span>
+    </div>
+
+    <div class="chat-scroll" #scroller role="log" aria-live="polite" aria-label="Messages du chat">
+      @if (hasOlder()) {
+        <button type="button" class="older-btn" [disabled]="loadingOlder()" (click)="loadOlder()">
+          {{ loadingOlder() ? 'Chargement…' : 'Voir les messages précédents' }}
+        </button>
+      }
+
+      @for (row of rows(); track row.key) {
+        @if (row.kind === 'day') {
+          <div class="chat-day">{{ row.label }}</div>
+        } @else {
+          <div class="chat-line" [class.me]="row.message.isMine">
+            @if (row.showAuthor && !row.message.isMine) {
+              <span class="chat-author">{{ row.message.senderUsername }}</span>
+            }
+            <div
+              class="chat-msg"
+              [class.me]="row.message.isMine"
+              [class.them]="!row.message.isMine"
+            >
+              <span class="chat-text">{{ row.message.content }}</span>
+              <span class="chat-time">{{ formatHour(row.message.sentAt) }}</span>
+            </div>
+          </div>
+        }
+      } @empty {
+        @if (loading()) {
+          <p class="chat-placeholder">Chargement des messages…</p>
+        } @else if (!loadError()) {
+          <p class="chat-placeholder">Aucun message pour l'instant. Lance la discussion 🏐</p>
+        }
+      }
+    </div>
+
+    @if (loadError(); as err) {
+      <p class="chat-error">{{ err }}</p>
+    }
+    @if (sendError(); as err) {
+      <p class="chat-error">{{ err }}</p>
+    }
+
+    <form class="chat-input" (submit)="$event.preventDefault(); send()">
+      <textarea
+        rows="1"
+        placeholder="Écrire un message…"
+        aria-label="Écrire un message"
+        [attr.maxlength]="maxLength"
+        [value]="draft()"
+        (input)="draft.set($any($event.target).value)"
+        (keydown)="onKeydown($event)"
+      ></textarea>
+      <button type="submit" class="chat-send" aria-label="Envoyer" [disabled]="!canSend()">
+        ➤
+      </button>
+    </form>
+  }
+</div>
