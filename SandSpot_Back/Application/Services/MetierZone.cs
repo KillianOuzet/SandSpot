@@ -30,11 +30,8 @@ public class MetierZone
         // Point recherché (Longitude X, Latitude Y)
         var userPoint = new Point(longitude, latitude) { SRID = 4326 };
 
-        // PostGIS mesure la distance géographique (IsWithinDistance / Distance) en degrés WGS84
-        // Approximation standard : 1 degré ~ 111,32 km
-        double radiusInDegrees = radiusInKm / 111.32;
-
-        // 1. Exécution de la requête SQL PostGIS (sans Math.Round)
-        return await _zoneRepository.GetNearbyZones(userPoint, radiusInDegrees, cancellationToken);
+        // Le rayon est passé en mètres : la distance est calculée sur l'ellipsoïde WGS 84
+        // (PostGIS, type geography), pas en degrés (cf. adr/0006-calcul-des-distances.md)
+        return await _zoneRepository.GetNearbyZones(userPoint, radiusInKm * 1000, cancellationToken);
     }
 }
