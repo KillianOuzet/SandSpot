@@ -54,6 +54,8 @@ export class MapStateService {
 
   // --- Sélection et affichage ---
   readonly selectedZone = signal<Zone | null>(null);
+  /** Demande de centrer la carte sur un terrain choisi hors de la carte (barre de recherche). */
+  readonly focusRequest = signal<{ zone: Zone } | null>(null);
   readonly panelOpen = signal(true);
   readonly filtersOpen = signal(false);
 
@@ -115,6 +117,12 @@ export class MapStateService {
   selectZone(zone: Zone) {
     this.selectedZone.set(zone);
     this.panelOpen.set(true);
+  }
+
+  /** Sélectionne un terrain et demande à la carte de le mettre en avant, comme un clic sur son pin. */
+  focusZone(zone: Zone) {
+    this.selectZone(zone);
+    this.focusRequest.set({ zone });
   }
 
   clearSelection() {

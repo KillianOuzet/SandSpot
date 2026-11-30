@@ -19,7 +19,52 @@
     </span>
   </div>
 
-  <div class="search">🔍 Ville, adresse...</div>
+  <!-- Recherche d'un terrain par nom ou par ville (combobox accessible au clavier) -->
+  <div class="search-box">
+    <div class="search">
+      <span aria-hidden="true">🔍</span>
+      <input
+        type="search"
+        placeholder="Terrain, ville..."
+        autocomplete="off"
+        role="combobox"
+        aria-label="Rechercher un terrain par nom ou par ville"
+        aria-controls="search-results"
+        aria-autocomplete="list"
+        [attr.aria-expanded]="searchOpen()"
+        [attr.aria-activedescendant]="
+          searchOpen() && results().length > 0 ? 'search-result-' + activeIndex() : null
+        "
+        [value]="query()"
+        (input)="onQueryInput($any($event.target).value)"
+        (focus)="onSearchFocus()"
+        (keydown)="onSearchKeydown($event)"
+      />
+    </div>
+
+    @if (searchOpen()) {
+      <div id="search-results" class="search-results" role="listbox">
+        @for (zone of results(); track zone.id; let i = $index) {
+          <button
+            type="button"
+            role="option"
+            tabindex="-1"
+            [id]="'search-result-' + i"
+            [class.active]="i === activeIndex()"
+            [attr.aria-selected]="i === activeIndex()"
+            (mouseenter)="activeIndex.set(i)"
+            (mousedown)="$event.preventDefault()"
+            (click)="chooseZone(zone)"
+          >
+            <span class="result-name">📍 {{ zone.name }}</span>
+            <span class="result-city">{{ zone.postalCode }} {{ zone.city }}</span>
+          </button>
+        } @empty {
+          <div class="search-empty">Aucun terrain référencé ne correspond.</div>
+        }
+      </div>
+    }
+  </div>
 
   <div class="topbar-right">
     @if (authService.isLoggedIn()) {

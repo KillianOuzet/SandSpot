@@ -63,6 +63,16 @@ export class Map implements AfterViewInit, OnDestroy {
       }
     });
 
+    // Sélection venue d'ailleurs que d'un clic sur un pin (ex. la barre de recherche) :
+    // on met le pin en avant et on centre la carte dessus, comme pour un clic.
+    // Un nouvel objet à chaque demande : rechercher deux fois le même terrain recentre la carte.
+    effect(() => {
+      const request = this.state.focusRequest();
+      if (!request || !this.map) return;
+      const marker = this.markersByZone.get(request.zone.id);
+      if (marker) this.highlightAndCenter(marker);
+    });
+
     // Le cercle du rayon suit le point de référence et le rayon choisi.
     // Les signaux sont lus avant le test sur la carte pour que l'effet reste abonné.
     effect(() => {
@@ -308,20 +318,29 @@ export class Map implements AfterViewInit, OnDestroy {
       this.markersByZone.set(zone.id, marker);
 
       marker.on('click', () => {
-        if (this.lastMarkerSelected) {
-          this.setMarkerSelected(this.lastMarkerSelected, false);
-        }
-
-        this.setMarkerSelected(marker, true);
-        this.lastMarkerSelected = marker;
+        this.highlightAndCenter(marker);
         // Le panneau latéral affiche le détail de la zone sélectionnée
         this.state.selectZone(zone);
-
-        // On attend que le panneau ait pris sa taille (mode détail) avant de centrer
-        setTimeout(() => this.centerInVisibleArea(marker.getLatLng()), 50);
       });
 
       this.markerClusterGroup.addLayer(marker);
     });
+
+    // Terrain choisi avant que la carte ne soit prête (recherche lancée depuis une autre page)
+    const selected = this.state.selectedZone();
+    const marker = selected ? this.markersByZone.get(selected.id) : undefined;
+    if (marker) this.highlightAndCenter(marker);
+  }
+
+  /** Met un pin en état sélectionné (et relâche le précédent), puis centre la carte dessus. */
+  private highlightAndCenter(marker: L.Marker): void {
+    if (this.lastMarkerSelected && this.lastMarkerSelected !== marker) {
+      this.setMarkerSelected(this.lastMarkerSelected, false);
+    }
+    this.setMarkerSelected(marker, true);
+    this.lastMarkerSelected = marker;
+
+    // On attend que le panneau ait pris sa taille (mode détail) avant de centrer
+    setTimeout(() => this.centerInVisibleArea(marker.getLatLng()), 50);
   }
 }
