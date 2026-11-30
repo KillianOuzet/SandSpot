@@ -37,6 +37,13 @@ public interface IAlertRepository
     void AddJoin(Join join);
     void RemoveJoin(Join join);
 
+    /// <summary>
+    /// Supprime les alertes à venir de cet organisateur auxquelles personne d'autre n'est inscrit
+    /// (utilisé à la suppression de son compte). Renvoie le nombre d'alertes supprimées.
+    /// </summary>
+    Task<int> DeleteUpcomingWithoutOtherPlayersAsync(int creatorId, DateTime nowUtc,
+        CancellationToken cancellationToken = default);
+
     Task<ITransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
 
     void Add(Alert alert);

@@ -23,6 +23,7 @@ CREATE TABLE "user" (
     email VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role_id INT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP, -- « Membre depuis » du profil
     CONSTRAINT fk_user_role FOREIGN KEY (role_id) REFERENCES role(id) ON DELETE RESTRICT
 );
 
@@ -54,10 +55,12 @@ CREATE TABLE alert (
     net BOOLEAN DEFAULT FALSE,
     zone_id INT NOT NULL,
     level_id INT NOT NULL,
-    creator_id INT NOT NULL,
+    -- NULL quand l'organisateur a supprimé son compte : l'alerte reste pour les joueurs déjà
+    -- inscrits, mais plus rien ne la relie à une personne (RGPD : effacement + anonymisation)
+    creator_id INT,
     CONSTRAINT fk_alert_zone FOREIGN KEY (zone_id) REFERENCES zone(id) ON DELETE CASCADE,
     CONSTRAINT fk_alert_level FOREIGN KEY (level_id) REFERENCES level(id) ON DELETE RESTRICT,
-    CONSTRAINT fk_alert_creator FOREIGN KEY (creator_id) REFERENCES "user"(id) ON DELETE CASCADE
+    CONSTRAINT fk_alert_creator FOREIGN KEY (creator_id) REFERENCES "user"(id) ON DELETE SET NULL
 );
 
 -- 6. Table JOIN (Anciennement LIKE - Un utilisateur rejoint une alerte)

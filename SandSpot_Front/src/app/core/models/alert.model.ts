@@ -21,7 +21,7 @@ export interface Alert {
   levelId: number;
   levelName: string;
 
-  creatorUsername: string;
+  creatorUsername: string | null; // null si l'organisateur a supprimé son compte
   players: number; // nombre d'inscrits (table `join`, organisateur compris)
 
   // Relatif à l'utilisateur connecté (false pour un visiteur)

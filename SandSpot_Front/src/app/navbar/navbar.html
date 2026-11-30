@@ -19,7 +19,29 @@
   <div class="topbar-right">
     @if (authService.isLoggedIn()) {
       <div class="bell">🔔<span class="ping"></span></div>
-      <div class="avatar" (click)="logout()" title="Se déconnecter">JD</div>
+      <!-- Menu du compte : s'ouvre au clic sur l'avatar -->
+      <div class="account">
+        <button
+          type="button"
+          class="avatar"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="menuOpen()"
+          [attr.aria-label]="'Menu du compte de ' + (authService.username() ?? '')"
+          (click)="toggleMenu()"
+        >
+          {{ authService.initials() }}
+        </button>
+
+        @if (menuOpen()) {
+          <div class="account-menu" role="menu">
+            <div class="account-name">{{ authService.username() }}</div>
+            <a role="menuitem" routerLink="/profil" (click)="closeMenu()">Profil</a>
+            <button type="button" role="menuitem" class="danger" (click)="logout()">
+              Se déconnecter
+            </button>
+          </div>
+        }
+      </div>
     } @else {
       <button class="login-btn" (click)="openAuthModal()">Se connecter</button>
     }

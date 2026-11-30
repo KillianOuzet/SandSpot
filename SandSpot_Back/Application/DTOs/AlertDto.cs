@@ -27,8 +27,9 @@ public class AlertDto
     public int LevelId { get; set; }
     public string LevelName { get; set; } = string.Empty;
 
-    // Organisateur : on n'expose que son pseudo, pas son email ni son id
-    public string CreatorUsername { get; set; } = string.Empty;
+    // Organisateur : on n'expose que son pseudo, pas son email ni son id.
+    // null si son compte a été supprimé (le front affiche « Utilisateur supprimé »)
+    public string? CreatorUsername { get; set; }
 
     // Nombre d'inscrits (table join, organisateur compris)
     public int Players { get; set; }

@@ -16,6 +16,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email).HasColumnName("email").HasMaxLength(150).IsRequired();
         builder.Property(u => u.Password).HasColumnName("password").HasMaxLength(255).IsRequired();
         builder.Property(u => u.RoleId).HasColumnName("role_id").IsRequired();
+        builder.Property(u => u.CreatedAt).HasColumnName("created_at").IsRequired()
+            .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
         builder.HasIndex(u => u.Email).IsUnique();
 

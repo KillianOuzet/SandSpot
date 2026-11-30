@@ -1,0 +1,155 @@
+<div class="mypage">
+  @if (profile(); as p) {
+    <div class="profile-head">
+      <div class="profile-avatar" aria-hidden="true">{{ initials() }}</div>
+      <div class="profile-id">
+        <h2 class="profile-name">{{ p.username }}</h2>
+        <div class="profile-sub">Membre depuis {{ memberSince(p.createdAt) }}</div>
+      </div>
+      <button type="button" class="btn-out" (click)="openEdit()">Modifier</button>
+    </div>
+
+    <!-- Pas de « Terrains ajoutés » : les terrains viennent uniquement de l'Open Data -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="n">{{ p.alertsCreated }}</div>
+        <div class="l">{{ p.alertsCreated > 1 ? 'Alertes créées' : 'Alerte créée' }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="n">{{ p.alertsJoined }}</div>
+        <div class="l">{{ p.alertsJoined > 1 ? 'Groupes rejoints' : 'Groupe rejoint' }}</div>
+      </div>
+    </div>
+
+    <div class="settings-list">
+      <button type="button" class="setting-row" (click)="openEdit()">
+        Modifier mes informations <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="setting-row" (click)="logout()">
+        Se déconnecter <span class="chev" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="setting-row danger" (click)="openDelete()">
+        Supprimer mon compte <span class="chev" aria-hidden="true">›</span>
+      </button>
+    </div>
+  } @else if (loadError()) {
+    <p class="empty">{{ loadError() }}</p>
+  } @else {
+    <p class="empty">Chargement du profil…</p>
+  }
+</div>
+
+<!-- Modification des informations -->
+@if (dialog() === 'edit') {
+  <div class="modal-wrap">
+    <div class="modal-dim" (click)="closeDialog()"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h3 id="edit-title">Modifier mes informations</h3>
+
+      <form [formGroup]="editForm" (ngSubmit)="saveProfile()">
+        <div class="form-group">
+          <label for="pf-username">Pseudo</label>
+          <input id="pf-username" type="text" class="form-input" formControlName="username" />
+          @if (hasError(editForm, 'username', 'required')) {
+            <div class="field-error">Le pseudo est requis.</div>
+          } @else if (
+            hasError(editForm, 'username', 'minlength') ||
+            hasError(editForm, 'username', 'maxlength')
+          ) {
+            <div class="field-error">Entre 2 et 50 caractères.</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="pf-email">Email</label>
+          <input id="pf-email" type="email" class="form-input" formControlName="email" />
+          @if (hasError(editForm, 'email', 'required')) {
+            <div class="field-error">L'email est requis.</div>
+          } @else if (hasError(editForm, 'email', 'email')) {
+            <div class="field-error">Le format de l'email n'est pas valide.</div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="pf-new-password">Nouveau mot de passe</label>
+          <input
+            id="pf-new-password"
+            type="password"
+            class="form-input"
+            formControlName="newPassword"
+            placeholder="Laisser vide pour le garder"
+            autocomplete="new-password"
+          />
+          @if (hasError(editForm, 'newPassword', 'minlength')) {
+            <div class="field-error">Doit contenir au moins 6 caractères.</div>
+          }
+        </div>
+
+        @if (needsCurrentPassword()) {
+          <div class="form-group">
+            <label for="pf-current-password">Mot de passe actuel</label>
+            <input
+              id="pf-current-password"
+              type="password"
+              class="form-input"
+              formControlName="currentPassword"
+              autocomplete="current-password"
+            />
+            <div class="hint">Requis pour changer ton email ou ton mot de passe.</div>
+          </div>
+        }
+
+        @if (dialogError()) {
+          <div class="dialog-error" role="alert">{{ dialogError() }}</div>
+        }
+
+        <div class="dialog-actions">
+          <button type="button" class="btn-out" (click)="closeDialog()">Annuler</button>
+          <button type="submit" class="btn-primary" [disabled]="editForm.invalid || saving()">
+            {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Suppression du compte -->
+@if (dialog() === 'delete') {
+  <div class="modal-wrap">
+    <div class="modal-dim" (click)="closeDialog()"></div>
+    <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="delete-title">
+      <h3 id="delete-title" class="danger-title">Supprimer mon compte</h3>
+      <p class="dialog-text">
+        Cette action est <b>définitive</b>. Ton compte, tes participations, tes messages et tes avis
+        seront supprimés, ainsi que tes alertes à venir que personne n'a encore rejointes. Tes
+        autres alertes restent visibles pour leurs joueurs, mais ne seront plus rattachées à ton
+        nom.
+      </p>
+
+      <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()">
+        <div class="form-group">
+          <label for="pf-delete-password">Confirme avec ton mot de passe</label>
+          <input
+            id="pf-delete-password"
+            type="password"
+            class="form-input"
+            formControlName="password"
+            autocomplete="current-password"
+          />
+        </div>
+
+        @if (dialogError()) {
+          <div class="dialog-error" role="alert">{{ dialogError() }}</div>
+        }
+
+        <div class="dialog-actions">
+          <button type="button" class="btn-out" (click)="closeDialog()">Annuler</button>
+          <button type="submit" class="btn-danger" [disabled]="deleteForm.invalid || saving()">
+            {{ saving() ? 'Suppression…' : 'Supprimer définitivement' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

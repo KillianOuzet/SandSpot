@@ -18,7 +18,7 @@
       @if (alert().isCreator) {
         <span>{{ alert().levelName }}</span>
       } @else {
-        <span>Organisé par {{ alert().creatorUsername }}</span>
+        <span>Organisé par {{ alert().creatorUsername ?? 'un utilisateur supprimé' }}</span>
       }
     </div>
     @if (errorMessage(); as msg) {

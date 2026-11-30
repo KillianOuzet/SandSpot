@@ -19,7 +19,7 @@ public class AlertConfiguration : IEntityTypeConfiguration<Alert>
         builder.Property(a => a.Net).HasColumnName("net").HasDefaultValue(false);
         builder.Property(a => a.ZoneId).HasColumnName("zone_id").IsRequired();
         builder.Property(a => a.LevelId).HasColumnName("level_id").IsRequired();
-        builder.Property(a => a.CreatorId).HasColumnName("creator_id").IsRequired();
+        builder.Property(a => a.CreatorId).HasColumnName("creator_id");
 
         builder.HasOne(a => a.Zone)
             .WithMany(z => z.Alerts)
@@ -34,6 +34,8 @@ public class AlertConfiguration : IEntityTypeConfiguration<Alert>
         builder.HasOne(a => a.Creator)
             .WithMany(u => u.CreatedAlerts)
             .HasForeignKey(a => a.CreatorId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .IsRequired(false)
+            // Suppression d'un compte : l'alerte survit sans organisateur (cf. create.sql)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

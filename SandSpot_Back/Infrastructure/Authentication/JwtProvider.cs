@@ -29,6 +29,8 @@ namespace Infrastructure.Authentication
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                // Pseudo : le front affiche les initiales de l'avatar sans appel supplémentaire à l'API
+                new Claim(JwtRegisteredClaimNames.Name, user.Username),
                 new Claim(ClaimTypes.Role, user.Role?.Name ?? "Joueur") 
             };
 
