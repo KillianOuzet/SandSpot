@@ -1,0 +1,142 @@
+@if (compact()) {
+  <!-- Mode compact : seule la ligne de synthèse (ex. détail d'une alerte) -->
+  @if (data(); as d) {
+    <div class="rating-line">
+      @if (d.averageRating !== null) {
+        <app-stars [rating]="d.averageRating"></app-stars>
+        <span>{{ formatAverage(d.averageRating) }} · {{ d.reviewCount }} avis</span>
+      } @else {
+        <span>Pas encore d'avis</span>
+      }
+    </div>
+  }
+} @else {
+  @if (loadError()) {
+    <p class="muted">Impossible de charger les avis.</p>
+  } @else if (data(); as d) {
+    <!-- Synthèse : note moyenne et répartition par étoile -->
+    @if (d.averageRating !== null) {
+      <div class="summary">
+        <div class="average">
+          <span class="average-value">{{ formatAverage(d.averageRating) }}</span>
+          <app-stars [rating]="d.averageRating" [size]="13"></app-stars>
+          <span class="muted">{{ d.reviewCount }} avis</span>
+        </div>
+        <div class="bars" aria-label="Répartition des notes">
+          @for (b of bars(); track b.stars) {
+            <div class="bar-row">
+              <span class="bar-label">{{ b.stars }}</span>
+              <span class="bar"><i [style.width.%]="b.percent"></i></span>
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <p class="muted">Pas encore d'avis sur ce terrain. Sois le premier à le noter !</p>
+    }
+
+    <!-- Formulaire : donner son avis, ou en modifier un -->
+    @if (formOpen()) {
+      <form class="review-form" (submit)="$event.preventDefault(); submit()">
+        @if (editingOther(); as author) {
+          <p class="form-title">Modifier l'avis de {{ author }}</p>
+        } @else {
+          <p class="form-title">{{ editingId() === null ? 'Ton avis' : 'Modifier ton avis' }}</p>
+        }
+
+        <div class="picker" role="radiogroup" aria-label="Note" (mouseleave)="hoverRating.set(0)">
+          @for (v of starValues; track v) {
+            <button
+              type="button"
+              class="pick"
+              role="radio"
+              [class.on]="v <= (hoverRating() || rating())"
+              [attr.aria-checked]="rating() === v"
+              [attr.aria-label]="v + ' sur 5'"
+              (mouseenter)="hoverRating.set(v)"
+              (click)="rating.set(v)"
+            >
+              ★
+            </button>
+          }
+          <span class="pick-label">{{ ratingLabel() }}</span>
+        </div>
+
+        <textarea
+          class="form-input"
+          rows="3"
+          placeholder="Raconte ton expérience : état du sable, filets, affluence… (facultatif)"
+          [attr.maxlength]="commentMaxLength"
+          [value]="comment()"
+          (input)="comment.set($any($event.target).value)"
+        ></textarea>
+
+        @if (formError(); as msg) {
+          <p class="error">{{ msg }}</p>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="link-btn muted-btn" (click)="closeForm()">Annuler</button>
+          <button type="submit" class="publish-btn" [disabled]="rating() < 1 || saving()">
+            {{ saving() ? 'Envoi…' : editingId() === null ? 'Publier' : 'Enregistrer' }}
+          </button>
+        </div>
+      </form>
+    } @else if (!d.myReview) {
+      <button type="button" class="give-btn" (click)="openCreate()">
+        ★ {{ auth.isLoggedIn() ? 'Donner mon avis' : 'Connecte-toi pour donner ton avis' }}
+      </button>
+    }
+
+    @if (formError() && !formOpen()) {
+      <p class="error">{{ formError() }}</p>
+    }
+
+    <!-- Liste des avis, du plus récent au plus ancien -->
+    <div class="review-list">
+      @for (r of visibleReviews(); track r.id) {
+        <article class="review" [class.mine]="r.isMine">
+          <div class="review-head">
+            <span class="av">{{ initial(r.authorUsername) }}</span>
+            <div class="who">
+              <span class="name">
+                {{ r.authorUsername }}
+                @if (r.isMine) {
+                  <span class="me-tag">Toi</span>
+                }
+              </span>
+              <span class="review-meta">
+                <app-stars [rating]="r.rating" [size]="11"></app-stars>
+                <span>{{ formatAge(r) }}</span>
+              </span>
+            </div>
+          </div>
+          @if (r.comment) {
+            <p class="comment">{{ r.comment }}</p>
+          }
+          @if (r.canEdit && editingId() !== r.id) {
+            <div class="review-actions">
+              <button type="button" class="link-btn" (click)="openEdit(r)">Modifier</button>
+              <button
+                type="button"
+                class="link-btn danger"
+                [disabled]="saving()"
+                (click)="remove(r)"
+              >
+                {{ confirmDeleteId() === r.id ? 'Confirmer la suppression ?' : 'Supprimer' }}
+              </button>
+            </div>
+          }
+        </article>
+      }
+    </div>
+
+    @if (d.reviewCount > previewCount) {
+      <button type="button" class="link-btn more" (click)="showAll.set(!showAll())">
+        {{ showAll() ? 'Afficher moins' : 'Voir les ' + d.reviewCount + ' avis' }}
+      </button>
+    }
+  } @else {
+    <p class="muted">Chargement des avis…</p>
+  }
+}

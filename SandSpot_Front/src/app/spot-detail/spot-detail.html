@@ -3,14 +3,9 @@
   <h3 class="panel-title">{{ zone().name }}</h3>
   <div class="panel-addr">📍 {{ zone().address }}, {{ zone().postalCode }} {{ zone().city }}</div>
 
-  <!-- TODO : la note est encore en données fixes -->
-
   <div class="panel-sec">
-    <h4>Note de la zone</h4>
-    <div class="rating">
-      <span class="stars">★★★★☆</span>
-      <span>4,2 · 18 avis</span>
-    </div>
+    <h4>Avis des joueurs</h4>
+    <app-zone-reviews [zoneId]="zone().id"></app-zone-reviews>
   </div>
 
   <app-zone-weather [zoneId]="zone().id" />

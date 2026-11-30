@@ -5,9 +5,10 @@ import { ZoneWeather } from '../zone-weather/zone-weather';
 import { AlertService } from '../core/alert';
 import { AlertEditorService } from '../core/alert-editor';
 import { formatWhen } from '../core/alert-format';
+import { ZoneReviews } from '../zone-reviews/zone-reviews';
 
 @Component({
-  imports: [ZoneWeather],
+  imports: [ZoneReviews, ZoneWeather],
   selector: 'app-spot-detail',
   styleUrl: './spot-detail.css',
   templateUrl: './spot-detail.html',

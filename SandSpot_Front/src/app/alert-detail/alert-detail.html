@@ -65,30 +65,10 @@
           }
         </div>
 
-        <!-- Infos du terrain de l'alerte : avis (encore fixes) et météo du jour de la partie -->
+        <!-- Infos du terrain de l'alerte : note des joueurs et météo du jour de la partie -->
         <section class="zone-info" aria-labelledby="zone-info-title">
           <h4 id="zone-info-title">Infos terrain</h4>
-
-          <div class="rating">
-            <span class="stars" [attr.aria-label]="averageRating + ' sur 5'">{{
-              stars(averageRating)
-            }}</span>
-            <span>{{ averageRating.toString().replace('.', ',') }} · {{ reviewCount }} avis</span>
-          </div>
-          <ul class="reviews">
-            @for (r of reviews; track r.author) {
-              <li>
-                <span class="review-head">
-                  {{ r.author }}
-                  <span class="stars small" [attr.aria-label]="r.rating + ' sur 5'">{{
-                    stars(r.rating)
-                  }}</span>
-                </span>
-                <span class="review-text">{{ r.comment }}</span>
-              </li>
-            }
-          </ul>
-
+          <app-zone-reviews [zoneId]="a.zoneId" [compact]="true"></app-zone-reviews>
           <app-zone-weather [zoneId]="a.zoneId" [focusAt]="a.dateTime" />
         </section>
 

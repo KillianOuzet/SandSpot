@@ -7,20 +7,15 @@ import { AuthService } from '../core/auth';
 import { formatWhen } from '../core/alert-format';
 import { Alert } from '../core/models/alert.model';
 import { NetIcon } from '../net-icon/net-icon';
+import { ZoneReviews } from '../zone-reviews/zone-reviews';
 import { ZoneWeather } from '../zone-weather/zone-weather';
-
-/** Avis affichés en attendant le ticket « Avis » : données fixes, à remplacer par l'API. */
-const PLACEHOLDER_REVIEWS = [
-  { author: 'Léa', rating: 5, comment: 'Sable propre et terrain bien abrité du vent.' },
-  { author: 'Hugo', rating: 4, comment: 'Filet en bon état, parking juste à côté.' },
-];
 
 /**
  * Détail complet d'une alerte (maquette, écran 6) : infos, joueurs inscrits,
  * bouton pour rejoindre / quitter, et emplacement du futur chat temps réel.
  */
 @Component({
-  imports: [RouterLink, NetIcon, ZoneWeather],
+  imports: [RouterLink, NetIcon, ZoneReviews, ZoneWeather],
   selector: 'app-alert-detail',
   styleUrl: './alert-detail.css',
   templateUrl: './alert-detail.html',
@@ -33,11 +28,6 @@ export class AlertDetail {
 
   /** Paramètre :id de l'URL (withComponentInputBinding). */
   id = input.required<string>();
-
-  // TODO (ticket « Avis ») : note moyenne et avis du terrain depuis l'API (table `review`)
-  protected readonly reviews = PLACEHOLDER_REVIEWS;
-  protected readonly averageRating = 4.2;
-  protected readonly reviewCount = 18;
 
   protected readonly alert = signal<Alert | null>(null);
   protected readonly loading = signal(true);
@@ -100,12 +90,6 @@ export class AlertDetail {
         this.loading.set(false);
       },
     });
-  }
-
-  /** « ★★★★☆ » pour une note de 1 à 5. */
-  protected stars(rating: number): string {
-    const full = Math.round(rating);
-    return '★'.repeat(full) + '☆'.repeat(5 - full);
   }
 
   protected initial(username: string): string {

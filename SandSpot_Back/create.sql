@@ -80,17 +80,24 @@ CREATE TABLE message (
     CONSTRAINT fk_message_alert FOREIGN KEY (alert_id) REFERENCES alert(id) ON DELETE CASCADE
 );
 
--- 8. Table REVIEW
+-- 8. Table REVIEW (avis d'un utilisateur sur un terrain, jamais sur une alerte)
 CREATE TABLE review (
     id SERIAL PRIMARY KEY,
     rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
     comment TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE, -- NULL tant que l'avis n'a pas été modifié
     author_id INT NOT NULL,
-    target_id INT NOT NULL,
+    zone_id INT NOT NULL,
     CONSTRAINT fk_review_author FOREIGN KEY (author_id) REFERENCES "user"(id) ON DELETE CASCADE,
-    CONSTRAINT fk_review_target FOREIGN KEY (target_id) REFERENCES alert(id) ON DELETE CASCADE
+    CONSTRAINT fk_review_zone FOREIGN KEY (zone_id) REFERENCES zone(id) ON DELETE CASCADE,
+    -- Un seul avis par utilisateur et par terrain : il le modifie au lieu d'en ajouter un autre,
+    -- ce qui empêche de gonfler (ou de faire chuter) la note moyenne
+    CONSTRAINT uq_review_author_zone UNIQUE (author_id, zone_id)
 );
+
+-- Lecture des avis d'un terrain et calcul de sa note moyenne
+CREATE INDEX idx_review_zone ON review (zone_id);
 
 -- Données initiales pour la table LEVEL
 INSERT INTO level (name) VALUES

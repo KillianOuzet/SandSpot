@@ -111,7 +111,6 @@ Le front appelle l'API sur `https://localhost:7285` (URL en dur dans les service
 
 ## Points connus à corriger
 
-- `create.sql` : la table `review` pointe vers `alert` (`target_id`). Elle doit pointer vers `zone` (`zone_id`), comme l'entité et la configuration EF.
 - Calcul de distance : le code multiplie des degrés par 111,32, ce qui fausse les distances est-ouest. Il faudrait utiliser `geography` ou une distance sphérique.
 - `ZonesController.GetAllZones` n'a pas d'attribut `[HttpGet]`.
 - `appsettings.json` contient la faute de frappe `ConnexionStrings`.
