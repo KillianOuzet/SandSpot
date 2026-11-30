@@ -33,12 +33,13 @@ arguments pour la soutenance. Le pourquoi de cette démarche est dans [ADR-0001]
 | [0015](0015-chat-temps-reel-signalr.md) | Chat temps réel SignalR, destinataires relus en base | Temps réel | Accepté |
 | [0016](0016-messages-non-lus.md) | Messages non lus : repère dans `join`, points rouges en direct | Temps réel | Accepté |
 | [0017](0017-gestion-du-compte-et-suppression-rgpd.md) | Gestion du compte et vraie suppression (RGPD) | RGPD · Sécurité | Accepté |
+| [0018](0018-recherche-de-terrains-dans-le-navigateur.md) | Recherche de terrains par nom et ville, dans le navigateur | Front · Éco-conception | Accepté |
 
 ## Lecture rapide par thème de soutenance
 
 - **Open Data** : 0005, 0011, 0009
-- **Éco-conception** : 0005, 0012, 0013, 0014, 0015, 0016
-- **RGPD et données personnelles** : 0008, 0017, 0007
+- **Éco-conception** : 0005, 0012, 0013, 0014, 0015, 0016, 0018
+- **RGPD et données personnelles** : 0008, 0017, 0007, 0018
 - **Cohérence des données** : 0003, 0004, 0009, 0010
 - **Limites connues** : 0007 (JWT dans le `localStorage`), 0014 (tuiles OSM), 0015 (un seul serveur pour SignalR)
 - **Erreur détectée puis corrigée** : 0006 (distances)

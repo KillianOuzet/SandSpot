@@ -43,7 +43,8 @@ points, et qui ne surcharge ni le réseau ni le serveur à chaque mouvement de l
     en `geography`, comme pour les terrains, voir [ADR-0006](0006-calcul-des-distances.md)) ;
   - les serveurs d'OSM voient la zone consultée, et leur politique d'usage limite le trafic :
     pour une mise en production, il faudrait un fournisseur de tuiles dédié ;
-  - la barre de recherche « Ville, adresse… » n'est pas encore branchée.
+  - la recherche de terrains par nom et par ville a été ajoutée ensuite, sur le même principe
+    (dans le navigateur, sans requête) : voir [ADR-0018](0018-recherche-de-terrains-dans-le-navigateur.md).
 
 ## Pour la soutenance
 
