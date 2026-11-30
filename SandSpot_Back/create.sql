@@ -67,6 +67,10 @@ CREATE TABLE alert (
 CREATE TABLE "join" (
     user_id INT NOT NULL,
     alert_id INT NOT NULL,
+    -- Dernier message du chat lu par ce joueur (NULL = aucun) : sert aux pastilles « non lu ».
+    -- Pas de clé étrangère : c'est un repère (« tout ce qui est après cet id est nouveau »),
+    -- il reste valable même si le message pointé est supprimé avec le compte de son auteur.
+    last_read_message_id INT,
     PRIMARY KEY (user_id, alert_id),
     CONSTRAINT fk_join_user FOREIGN KEY (user_id) REFERENCES "user"(id) ON DELETE CASCADE,
     CONSTRAINT fk_join_alert FOREIGN KEY (alert_id) REFERENCES alert(id) ON DELETE CASCADE

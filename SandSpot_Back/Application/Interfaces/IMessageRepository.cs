@@ -20,6 +20,18 @@ public interface IMessageRepository
     /// <summary>Id des utilisateurs inscrits à l'alerte (table join, organisateur compris).</summary>
     Task<List<int>> GetMemberIdsAsync(int alertId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Alertes rejointes par l'utilisateur qui ont des messages non lus : messages d'autres joueurs
+    /// plus récents que son repère <c>join.last_read_message_id</c>. Les plus récentes d'abord.
+    /// </summary>
+    Task<List<UnreadAlertDto>> GetUnreadAsync(int userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Inscription de l'utilisateur à l'alerte (null s'il n'en fait pas partie).</summary>
+    Task<Join?> GetJoinAsync(int alertId, int userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Id du dernier message de l'alerte (null s'il n'y en a pas).</summary>
+    Task<int?> GetLastMessageIdAsync(int alertId, CancellationToken cancellationToken = default);
+
     void Add(Message message);
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

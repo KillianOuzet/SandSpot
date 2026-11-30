@@ -1,10 +1,15 @@
 import { Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth';
+import { UnreadService } from '../core/unread';
+import { formatWhen } from '../core/alert-format';
 import { Auth } from '../auth/auth';
 import { Zone, ZoneService } from '../core/zone';
 import { MapStateService } from '../core/map-state';
 import { MIN_QUERY_LENGTH, searchZones } from '../core/zone-search';
+
+/** Menu ouvert dans la barre : la cloche (messages non lus) ou le compte. */
+type NavMenu = 'bell' | 'account' | null;
 
 @Component({
   selector: 'app-navbar',
@@ -12,20 +17,22 @@ import { MIN_QUERY_LENGTH, searchZones } from '../core/zone-search';
   templateUrl: './navbar.html',
   styleUrls: ['./navbar.css'],
   host: {
-    // Fermeture du menu du compte : clic en dehors ou touche Échap
+    // Fermeture des menus : clic en dehors ou touche Échap
     '(document:click)': 'onDocumentClick($event)',
     '(document:keydown.escape)': 'closeMenu(); closeSearch()',
   },
 })
 export class Navbar {
   authService = inject(AuthService);
+  unread = inject(UnreadService);
   private router = inject(Router);
   private host = inject(ElementRef<HTMLElement>);
   private zoneService = inject(ZoneService);
   private mapState = inject(MapStateService);
 
-  /** Menu du compte (Profil, Se déconnecter) ouvert au clic sur l'avatar. */
-  readonly menuOpen = signal(false);
+  readonly openMenu = signal<NavMenu>(null);
+
+  protected readonly formatWhen = formatWhen;
 
   // --- Recherche de terrain ---
   readonly query = signal('');
@@ -83,19 +90,29 @@ export class Navbar {
     this.dropdownOpen.set(false);
   }
 
-  toggleMenu() {
-    this.menuOpen.update((open) => !open);
+  toggleMenu(menu: Exclude<NavMenu, null>) {
+    this.openMenu.update((open) => (open === menu ? null : menu));
   }
 
   closeMenu() {
-    this.menuOpen.set(false);
+    this.openMenu.set(null);
   }
 
   onDocumentClick(event: MouseEvent) {
-    const account = this.host.nativeElement.querySelector('.account');
-    if (this.menuOpen() && account && !account.contains(event.target as Node)) this.closeMenu();
+    // La liste des résultats de recherche se ferme au clic en dehors
     const search = this.host.nativeElement.querySelector('.search-box');
     if (search && !search.contains(event.target as Node)) this.closeSearch();
+
+    const open = this.openMenu();
+    if (!open) return;
+    const menu = this.host.nativeElement.querySelector(open === 'bell' ? '.notif' : '.account');
+    if (menu && !menu.contains(event.target as Node)) this.closeMenu();
+  }
+
+  /** Clic sur une notification : ouvre le détail de l'alerte (le chat la marque comme lue). */
+  openAlert(alertId: number) {
+    this.closeMenu();
+    this.router.navigate(['/alertes', alertId]);
   }
 
   // L'état de la modale vit dans AuthService : une action réservée (ex. « Créer une alerte »)

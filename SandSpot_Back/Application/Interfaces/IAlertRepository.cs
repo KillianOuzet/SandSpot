@@ -33,6 +33,9 @@ public interface IAlertRepository
     /// </summary>
     Task<Alert?> GetByIdForUpdateAsync(int id, CancellationToken cancellationToken = default);
 
+    /// <summary>Id du dernier message du chat de l'alerte (null s'il n'y en a pas).</summary>
+    Task<int?> GetLastMessageIdAsync(int alertId, CancellationToken cancellationToken = default);
+
     Task<Join?> GetJoinAsync(int alertId, int userId, CancellationToken cancellationToken = default);
     void AddJoin(Join join);
     void RemoveJoin(Join join);
